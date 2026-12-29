@@ -1,0 +1,17 @@
+# Local runtime & SQLite save data (do not commit player databases!)
+server/data/*.db
+server/data/*.db-journal
+server/data/*.db-wal
+server/data/*.db-shm
+
+# Python bytecode & virtualenvs
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Environment & OS files
+.env
+.env.local
+.DS_Store
+*.log

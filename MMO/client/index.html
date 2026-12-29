@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maplewood 1955 — Open-World 1950s Life Simulator MMO</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Full-screen 1950s Open-World Canvas -->
+  <canvas id="world-canvas"></canvas>
+
+  <!-- Title / Join Overlay -->
+  <div id="login-overlay" class="overlay">
+    <div class="retro-card login-card">
+      <div class="retro-badge">ESTABLISHED 1955 • OPEN-WORLD MMO BENCHMARK</div>
+      <h1>MAPLEWOOD <span>1955</span></h1>
+      <p class="subtitle">
+        Cruise Main Street in a finned classic, manage your suburban home &amp; monthly ledger,
+        clock into daily shifts, find a partner at Starlight Diner, and stress-test real-time MMO networking.
+      </p>
+      <div class="input-row">
+        <input id="player-name-input" type="text" maxlength="18" placeholder="Citizen Name (e.g. Marty)" value="Marty" />
+        <input id="player-pin-input" type="password" maxlength="32" placeholder="4+ char PIN (optional)" />
+        <button id="join-btn" class="btn-primary">Enter Maplewood</button>
+      </div>
+      <div id="login-error" class="login-error hidden"></div>
+      <div class="controls-preview">
+        <span><b>WASD / Arrows</b> Walk or Drive</span>
+        <span><b>F</b> Enter / Exit Car</span>
+        <span><b>E</b> Enter Building / Deliver</span>
+        <span><b>H</b> Car Horn</span>
+        <span><b>B</b> MMO Benchmark</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Mid-Century HUD Bar -->
+  <header id="hud-top" class="hidden">
+    <div class="hud-brand">
+      <div class="brand-dot"></div>
+      <div>
+        <div class="brand-title">MAPLEWOOD 1955</div>
+        <div id="hud-clock" class="brand-sub">Day 1 • 8:30 AM</div>
+      </div>
+    </div>
+
+    <div class="hud-stats">
+      <div class="stat-pill cash"><span class="lbl">CASH</span><b id="stat-cash">$85.00</b></div>
+      <div class="stat-pill bills"><span class="lbl">BILLS DUE</span><b id="stat-bills">$22.00</b></div>
+      <div class="stat-pill energy"><span class="lbl">ENERGY</span><b id="stat-energy">100</b></div>
+      <div class="stat-pill mood"><span class="lbl">MOOD</span><b id="stat-mood">75%</b></div>
+      <div class="stat-pill fuel"><span class="lbl">FUEL</span><b id="stat-fuel">100%</b></div>
+      <div class="stat-pill partner"><span class="lbl">PARTNER</span><b id="stat-partner">Single</b></div>
+    </div>
+
+    <div class="hud-actions">
+      <button id="btn-toggle-bench" class="btn-chip" title="Toggle Live MMO Benchmark (B)">MMO Bench <span id="bench-pill-ms">0.0ms</span></button>
+      <button id="btn-mute" class="btn-chip" title="Toggle Retro Audio">SFX: ON</button>
+    </div>
+  </header>
+
+  <!-- Active Quest / Delivery Banner -->
+  <div id="quest-banner" class="hidden"></div>
+
+  <!-- Context Prompt (Press E / F) -->
+  <div id="context-prompt" class="hidden"></div>
+
+  <!-- Bottom-Left Live MMO Chat -->
+  <aside id="chat-panel" class="hidden">
+    <div id="chat-messages"></div>
+    <form id="chat-form">
+      <input id="chat-input" type="text" maxlength="120" placeholder="Press Enter to chat with Maplewood..." />
+      <button type="submit">Say</button>
+    </form>
+  </aside>
+
+  <!-- Bottom-Right Mini-Map & Quick Controls -->
+  <aside id="minimap-wrap" class="hidden">
+    <canvas id="minimap-canvas" width="208" height="143"></canvas>
+    <div class="minimap-legend">
+      <span id="hud-mode-badge">ON FOOT</span>
+      <span><b>F</b> Car • <b>E</b> Enter • <b>H</b> Horn</span>
+    </div>
+  </aside>
+
+  <!-- Live MMO Benchmark Telemetry Drawer -->
+  <aside id="bench-panel" class="retro-card hidden">
+    <div class="panel-header">
+      <h3>LIVE MMO BENCHMARK</h3>
+      <button id="btn-close-bench" class="btn-x">×</button>
+    </div>
+    <div class="bench-grid">
+      <div><span>Server Tick</span><b id="b-tick">0.0 ms</b></div>
+      <div><span>Avg Tick (20Hz)</span><b id="b-avg-tick">0.0 ms</b></div>
+      <div><span>Client FPS</span><b id="b-fps">60</b></div>
+      <div><span>RTT Ping</span><b id="b-ping">0 ms</b></div>
+      <div><span>Total Entities</span><b id="b-total">0</b></div>
+      <div><span>Visible (AOI)</span><b id="b-vis">0</b></div>
+      <div><span>AOI Culled</span><b id="b-cull">0%</b></div>
+      <div><span>Server TX</span><b id="b-bw">0 KB/s</b></div>
+    </div>
+    <canvas id="bench-sparkline" width="260" height="54"></canvas>
+    <div class="bench-controls" id="bench-controls">
+      <button class="btn-sm" data-bench="spawn25">+25 Bots</button>
+      <button class="btn-sm" data-bench="spawn100">+100 Bots</button>
+      <button class="btn-sm warn" data-bench="clear">Clear Bots</button>
+      <button class="btn-sm accent" id="btn-aoi" data-bench="aoi">AOI: ON</button>
+    </div>
+    <p class="bench-tip">
+      Open a second tab on this URL for live multiplayer, or run <code>python3 server/load_test.py --bots 100</code> to benchmark real multi-socket WebSocket throughput.
+    </p>
+  </aside>
+
+  <!-- Interactive Building / Job / House / Partner Modal -->
+  <div id="modal-overlay" class="overlay hidden">
+    <div class="retro-card modal-card">
+      <div class="panel-header">
+        <div>
+          <div id="modal-tag" class="retro-badge small">MAPLEWOOD 1955</div>
+          <h2 id="modal-title">Building</h2>
+        </div>
+        <button id="btn-close-modal" class="btn-x">×</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-box"></div>
+
+  <script src="/audio.js"></script>
+  <script src="/game.js"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+[submodule "Bambu_Labs_P2S"]
+	path = Bambu_Labs_P2S
+	url = https://github.com/delongkevin/BambuLabs_P2S_3d_printing.git
+	branch = main

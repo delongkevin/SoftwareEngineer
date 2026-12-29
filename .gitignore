@@ -1,0 +1,33 @@
+# macOS / OS metadata
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+
+# Temporary slicer / tool outputs
+result.json
+*.bak
+*.tmp
+*.log
+
+# Python bytecode & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Local runtime databases & secrets
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+.env
+.env.local
+
+# Editor / IDE settings
+.vscode/
+.idea/
+*.swp
+*.swo
+*.code-workspace

@@ -1,0 +1,26 @@
+# Render Blueprint for Maplewood 1955 MMO Server
+# Connect your GitHub repo in Render -> New -> Blueprint to deploy automatically.
+# Note: On a paid Render Starter plan, uncomment the `disk:` block below to keep
+# SQLite player saves across redeploys.
+services:
+  - type: web
+    name: maplewood-1955-mmo
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    envVars:
+      - key: ALLOW_PUBLIC_BENCH
+        value: "0"
+      - key: BENCH_ADMIN_KEY
+        generateValue: true
+      - key: MMO_DATA_DIR
+        value: /tmp/maplewood-data
+      - key: MAX_CLIENTS
+        value: "300"
+      - key: INITIAL_BOTS
+        value: "14"
+    # Uncomment on Starter+ plan for persistent player database storage:
+    # disk:
+    #   name: maplewood-data
+    #   mountPath: /data
+    #   sizeGB: 1
