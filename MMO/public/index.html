@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#232a32" />
+  <meta name="description" content="Cruise a finned classic through a shared 1950s town, work daily shifts, furnish your home and meet the neighbors. Free multiplayer in your browser." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Maplewood 1955" />
+  <meta property="og:title" content="Maplewood 1955 — Open-World 1950s Life Simulator" />
+  <meta property="og:description" content="Cruise a finned classic through a shared 1950s town, work daily shifts, furnish your home and meet the neighbors. Free multiplayer in your browser." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%2339b5a6'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23d94848' stroke='%23222a33' stroke-width='2'/%3E%3C/svg%3E" />
+  <title>Maplewood 1955 — Open-World 1950s Life Simulator MMO</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Full-screen 1950s Open-World Canvas -->
+  <canvas id="world-canvas"></canvas>
+
+  <!-- Title / Join Overlay -->
+  <div id="login-overlay" class="overlay">
+    <div class="retro-card login-card">
+      <div class="retro-badge">ESTABLISHED 1955 • OPEN-WORLD MMO BENCHMARK</div>
+      <h1>MAPLEWOOD <span>1955</span></h1>
+      <p class="subtitle">
+        Cruise Main Street in a finned classic, manage your suburban home &amp; monthly ledger,
+        clock into daily shifts, find a partner at Starlight Diner, and stress-test real-time MMO networking.
+      </p>
+      <div class="input-row">
+        <input id="player-name-input" type="text" maxlength="18" placeholder="Citizen Name (e.g. Marty)" aria-label="Citizen name" autocomplete="username" spellcheck="false" />
+        <input id="player-pin-input" type="password" maxlength="32" placeholder="4+ char PIN (optional)" aria-label="PIN, optional" autocomplete="current-password" />
+        <button id="join-btn" class="btn-primary">Enter Maplewood</button>
+      </div>
+      <div id="login-error" class="login-error hidden" role="alert"></div>
+      <p class="pin-tip">Set a PIN to keep your citizen yours. Without one, anyone who types this name can play as you.</p>
+      <p class="pin-tip">Keep to the right: whoever causes a crash pays for it. If you die, you restart from your last save, so sleep or save at home.</p>
+      <p class="pin-tip">The town changes while you're away: buildings wear, seasons turn and the crews build new places. Lend a hand or chip in to shape it.</p>
+      <p class="pin-tip">There is more to explore: catch a bus to Sunset Beach, and help build the roads and rails that open new places.</p>
+      <div class="controls-preview">
+        <span><b>WASD / Arrows</b> Walk or Drive</span>
+        <span><b>F</b> Enter / Exit Car</span>
+        <span><b>E</b> Enter Building / Deliver</span>
+        <span><b>R</b> Repair the Town</span>
+        <span><b>T</b> Notice Board</span>
+        <span><b>H</b> Car Horn</span>
+        <span><b>U</b> Hide / Show Panels</span>
+        <span><b>O</b> Settings</span>
+        <span><b>C</b> Change Your Look</span>
+        <span><b>B</b> MMO Benchmark</span>
+        <span><b>Enter</b> Chat</span>
+      </div>
+      <div class="controls-preview touch-only">
+        <span><b>Stick</b> Walk or Drive</span>
+        <span><b>F</b> Car</span>
+        <span><b>E</b> Enter / Deliver</span>
+        <span><b>R</b> Repair</span>
+        <span><b>H</b> Horn</span>
+        <span><b>Hide</b> Clear the Screen</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Mid-Century HUD Bar -->
+  <header id="hud-top" class="hidden">
+    <div class="hud-brand">
+      <div class="brand-dot"></div>
+      <div>
+        <div class="brand-title" id="hud-place">MAPLEWOOD 1955</div>
+        <div id="hud-clock" class="brand-sub">Day 1 • 8:30 AM</div>
+      </div>
+    </div>
+
+    <div class="hud-stats">
+      <div class="stat-pill cash"><span class="lbl">CASH</span><b id="stat-cash">$85.00</b></div>
+      <div class="stat-pill bills"><span class="lbl">BILLS DUE</span><b id="stat-bills">$22.00</b></div>
+      <div class="stat-pill energy"><span class="lbl">ENERGY</span><b id="stat-energy">100</b></div>
+      <div class="stat-pill health"><span class="lbl">HEALTH</span><b id="stat-health">100</b></div>
+      <div class="stat-pill mood"><span class="lbl">MOOD</span><b id="stat-mood">75%</b></div>
+      <div class="stat-pill fuel"><span class="lbl">FUEL</span><b id="stat-fuel">100%</b></div>
+      <div class="stat-pill car"><span class="lbl">CAR</span><b id="stat-car">100%</b></div>
+      <div class="stat-pill partner"><span class="lbl">PARTNER</span><b id="stat-partner">Single</b></div>
+    </div>
+
+    <div class="hud-actions">
+      <button id="btn-town" class="btn-chip gold" title="Town notice board (T)">Town</button>
+      <button id="btn-toggle-bench" class="btn-chip" title="Toggle Live MMO Benchmark (B)"><span class="wide-only">MMO </span>Bench <span id="bench-pill-ms">0.0ms</span></button>
+      <button id="btn-mute" class="btn-chip" title="Toggle Retro Audio">SFX: ON</button>
+      <button id="btn-hide-hud" class="btn-chip" title="Hide all panels (U)">Hide</button>
+      <button id="btn-settings" class="btn-chip" title="Display settings (O)">Settings</button>
+    </div>
+  </header>
+
+  <!-- Brings the panels back when they are all hidden -->
+  <button type="button" id="btn-show-hud" title="Show panels (U)">Show</button>
+
+  <!-- Active Quest / Delivery Banner -->
+  <div id="quest-banner" class="hidden"></div>
+
+  <div id="connection-banner" class="hidden" role="status">Reconnecting to Maplewood...</div>
+
+  <!-- On-screen controls, shown on touch devices -->
+  <div id="touch-controls">
+    <div id="touch-stick"><div id="touch-knob"></div></div>
+    <div class="touch-buttons">
+      <button type="button" id="touch-help" class="hidden" aria-label="Hold to help repair">R<small>Repair</small></button>
+      <button type="button" data-key="h" aria-label="Honk">H<small>Horn</small></button>
+      <button type="button" data-key="f" aria-label="Enter or exit car">F<small>Car</small></button>
+      <button type="button" data-key="e" aria-label="Enter building or deliver">E<small>Enter</small></button>
+    </div>
+  </div>
+
+  <!-- Context Prompt (Press E / F) -->
+  <div id="context-prompt" class="hidden"></div>
+
+  <!-- Bottom-Left Live MMO Chat -->
+  <aside id="chat-panel" class="hidden">
+    <div id="chat-messages"></div>
+    <form id="chat-form">
+      <input id="chat-input" type="text" maxlength="120" placeholder="Press Enter to chat with Maplewood..." aria-label="Chat message" autocomplete="off" />
+      <button type="submit">Say</button>
+    </form>
+  </aside>
+
+  <!-- Bottom-Right Mini-Map & Quick Controls -->
+  <aside id="minimap-wrap" class="hidden">
+    <canvas id="minimap-canvas" width="208" height="143"></canvas>
+    <div class="minimap-legend">
+      <span id="hud-mode-badge">ON FOOT</span>
+      <span><b>F</b> Car • <b>E</b> Enter • <b>H</b> Horn</span>
+    </div>
+  </aside>
+
+  <!-- Live MMO Benchmark Telemetry Drawer -->
+  <aside id="bench-panel" class="retro-card hidden">
+    <div class="panel-header">
+      <h3>LIVE MMO BENCHMARK</h3>
+      <button id="btn-close-bench" class="btn-x" aria-label="Close benchmark">×</button>
+    </div>
+    <div class="bench-grid">
+      <div><span>Server Tick</span><b id="b-tick">0.0 ms</b></div>
+      <div><span>Avg Tick (20Hz)</span><b id="b-avg-tick">0.0 ms</b></div>
+      <div><span>Client FPS</span><b id="b-fps">60</b></div>
+      <div><span>RTT Ping</span><b id="b-ping">0 ms</b></div>
+      <div><span>Total Entities</span><b id="b-total">0</b></div>
+      <div><span>Visible (AOI)</span><b id="b-vis">0</b></div>
+      <div><span>AOI Culled</span><b id="b-cull">0%</b></div>
+      <div><span>Server TX</span><b id="b-bw">0 KB/s</b></div>
+    </div>
+    <canvas id="bench-sparkline" width="260" height="54"></canvas>
+    <div class="bench-controls" id="bench-controls">
+      <button class="btn-sm" data-bench="spawn25">+25 Bots</button>
+      <button class="btn-sm" data-bench="spawn100">+100 Bots</button>
+      <button class="btn-sm warn" data-bench="clear">Clear Bots</button>
+      <button class="btn-sm accent" id="btn-aoi" data-bench="aoi">AOI: ON</button>
+    </div>
+    <p class="bench-tip">
+      Open a second tab on this URL for live multiplayer, or invite friends and watch these numbers move as the town fills up.
+    </p>
+  </aside>
+
+  <!-- Interactive Building / Job / House / Partner Modal -->
+  <div id="modal-overlay" class="overlay hidden">
+    <div class="retro-card modal-card">
+      <div class="panel-header">
+        <div>
+          <div id="modal-tag" class="retro-badge small">MAPLEWOOD 1955</div>
+          <h2 id="modal-title">Building</h2>
+        </div>
+        <button id="btn-close-modal" class="btn-x" aria-label="Close">×</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Accident report: click to dismiss -->
+  <div id="crash-card" class="hidden" role="status"></div>
+
+  <div id="death-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="death-title">
+    <div class="death-card">
+      <h2 id="death-title">You didn't make it</h2>
+      <p id="death-cause"></p>
+      <p id="death-save"></p>
+      <button type="button" id="btn-respawn" class="btn-primary">Continue from Last Save</button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-box"></div>
+
+  <script src="/audio.js"></script>
+  <script src="/art.js"></script>
+  <script src="/settings.js"></script>
+  <script src="/game.js"></script>
+</body>
+</html>
