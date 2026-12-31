@@ -125,7 +125,7 @@ export const BUILDINGS: Building[] = [
     "roof": "#c45a47",
     "trim": "#f7f1de",
     "type": "home",
-    "desc": "Manage your home, pay bills, furnish rooms, rest to start a new day, and spend time with your partner."
+    "desc": "Pay your bills, furnish your home, and rest to start a new day."
   },
   {
     "id": "neighbor_house_1",
@@ -180,7 +180,7 @@ export const BUILDINGS: Building[] = [
     "trim": "#54d1c9",
     "type": "diner",
     "job_id": "diner_cook",
-    "desc": "Neon chrome diner! Work daily short-order shifts ($18/shift + tips) or meet & date townsfolk over milkshakes."
+    "desc": "Work a short-order shift, enjoy a hot meal, or meet someone over milkshakes."
   },
   {
     "id": "bank",
@@ -198,7 +198,7 @@ export const BUILDINGS: Building[] = [
     "roof": "#53606e",
     "trim": "#d6b05c",
     "type": "bank",
-    "desc": "Review your 1955 expense ledger, pay bills & mortgage, or upgrade your family home."
+    "desc": "Review your finances, pay your bills, or upgrade your home."
   },
   {
     "id": "post_office",
@@ -217,7 +217,7 @@ export const BUILDINGS: Building[] = [
     "trim": "#f3ead2",
     "type": "post_office",
     "job_id": "mail_driver",
-    "desc": "Start daily driving mail-delivery routes across Maplewood! Earn $28 per completed route."
+    "desc": "Neither rain nor snow stops the Maplewood mail. Drivers are always needed."
   },
   {
     "id": "dealership",
@@ -235,7 +235,7 @@ export const BUILDINGS: Building[] = [
     "roof": "#e8c468",
     "trim": "#ffffff",
     "type": "dealership",
-    "desc": "Fill up at $0.29/gallon, tune up your engine, or upgrade to a tail-finned 1955 classic!"
+    "desc": "Fill the tank, repair or paint your car, or choose a new one."
   },
   {
     "id": "gazebo",
@@ -253,7 +253,7 @@ export const BUILDINGS: Building[] = [
     "roof": "#f2ead7",
     "trim": "#d6b05c",
     "type": "park",
-    "desc": "Meet neighbors, chat with online players, and take your partner on romantic evening strolls."
+    "desc": "Meet the neighbors and spend time with someone special."
   },
   {
     "id": "factory",
@@ -272,7 +272,7 @@ export const BUILDINGS: Building[] = [
     "trim": "#d9a24c",
     "type": "factory",
     "job_id": "factory_line",
-    "desc": "High-paying 1950s assembly-line shift! Time rivets & quality checks to earn $32/shift + bonus."
+    "desc": "Skilled work on the assembly line, with a bonus for precision."
   },
   {
     "id": "cinema",
@@ -290,7 +290,7 @@ export const BUILDINGS: Building[] = [
     "roof": "#2f3242",
     "trim": "#f5d061",
     "type": "cinema",
-    "desc": "Classic 1955 picture palace! Take your partner to a double feature ($6) for big romance boosts."
+    "desc": "A classic picture palace. A double feature is the best date in town."
   },
   {
     "id": "works",
@@ -308,17 +308,17 @@ export const BUILDINGS: Building[] = [
     "roof": "#6f7a68",
     "trim": "#f0e2b8",
     "type": "works",
-    "desc": "Home of the crews who patch roads, mend buildings and build the town. See what needs doing and chip in."
+    "desc": "Home of the crews who patch roads, repair buildings, and expand the town. See what needs doing and lend a hand."
   },
   {
     id: "bus_depot", name: "Maplewood Bus Depot", district: "Main Street", x: 140, y: 1262, w: 250, h: 160,
     door: { x: 265, y: 1244 }, color: "#e3d3a6", roof: "#3f6f8c", trim: "#fff6e0", type: "station", job_id: "taxi_driver",
-    desc: "Buses to other towns, and a rank of taxis that need drivers.",
+    desc: "Buses leave for other towns, and the taxi company is hiring drivers.",
   },
   {
     id: "department_store", name: "Daisy's Department Store", district: "Maple Lane", x: 2200, y: 572, w: 290, h: 140,
     door: { x: 2340, y: 552 }, color: "#c9b3d9", roof: "#5b5470", trim: "#fff6e6", type: "clothing",
-    desc: "Hats, jackets and shirts for every citizen.",
+    desc: "Hats, jackets, and shirts for every citizen.",
   },
 ];
 
@@ -333,57 +333,57 @@ export const LOTS: Lot[] = [
   {
     id: "pie_shop", name: "Blue Ribbon Pie Shop", district: "Main Street", x: 2280, y: 1290, w: 270, h: 190,
     door: { x: 2415, y: 1268 }, color: "#f2b5c0", roof: "#8a4b5a", trim: "#fff6e6", type: "pie_shop", cost: 140,
-    perk: "Fresh pie and coffee: a quick +20 energy.",
+    perk: "Serves pie and coffee that restore 20 energy.",
     desc: "Warm pies in the window from open to close. A slice and a coffee will keep you going.",
   },
   {
     id: "house_garland", name: "Garland Residence", district: "Maple Lane", x: 660, y: 572, w: 230, h: 140,
     door: { x: 775, y: 552 }, color: "#b9d6e8", roof: "#4d6478", trim: "#ffffff", type: "mailbox", cost: 90,
-    perk: "Two new neighbors, and more taxes for repairs.", desc: "A freshly built ranch house.",
+    perk: "Brings two new neighbors and more tax revenue for repairs.", desc: "A freshly built ranch house.",
   },
   {
     id: "lakeside_road", name: "Lakeside Road", district: "Main Street", x: 3094, y: 1225, w: 90, h: 60,
     door: { x: 3120, y: 1214 }, color: "#50555c", roof: "#50555c", trim: "#ffffff", type: "road", cost: 120,
-    perk: "Opens a whole new district: a lake, an inn and fishing.", desc: "The road east.",
+    perk: "Opens a new district with a lake, an inn, and fishing.", desc: "The road east to the lake.",
   },
   {
     id: "clinic", name: "Maplewood Clinic", district: "Main Street", x: 140, y: 790, w: 250, h: 200,
     door: { x: 265, y: 1020 }, color: "#e9eef0", roof: "#6d8ea0", trim: "#d94f4f", type: "clinic", cost: 160,
-    perk: "A doctor in town: full health for $6.",
+    perk: "Brings a doctor to town who restores full health for $6.",
     desc: "The doctor is in. No appointment needed.",
   },
   {
     id: "ballpark", name: "Maplewood Ball Field", district: "Foundry Blvd", x: 600, y: 1850, w: 400, h: 300,
     door: { x: 800, y: 1836 }, color: "#6fb06c", roof: "#f2ead7", trim: "#d6b05c", type: "ballpark", cost: 80,
-    perk: "Play a few innings for a better mood.",
+    perk: "Offers baseball games that improve your mood.",
     desc: "Bases loaded, bottom of the ninth. Grab a glove.",
   },
   {
     id: "rail_station", name: "Maplewood Rail Station", district: "Foundry Blvd", x: 2780, y: 1856, w: 280, h: 170,
     door: { x: 2920, y: 1836 }, color: "#a9553f", roof: "#3f4a52", trim: "#f3ead2", type: "station", cost: 180,
-    perk: "Trains to a new world: Silver Ridge, up in the snow.", desc: "All aboard for the mountains.",
+    perk: "Opens train service to Silver Ridge, a snowy mountain town.", desc: "Trains leave for the mountains all day.",
   },
   {
     id: "house_dawson", name: "Dawson Residence", district: "Maple Lane", x: 1120, y: 572, w: 230, h: 140,
     door: { x: 1235, y: 552 }, color: "#e8dfa8", roof: "#7a5a48", trim: "#ffffff", type: "mailbox", cost: 90,
-    perk: "Two new neighbors, and more taxes for repairs.", desc: "A freshly built ranch house.",
+    perk: "Brings two new neighbors and more tax revenue for repairs.", desc: "A freshly built ranch house.",
   },
   {
     id: "fire_station", name: "Maplewood Fire Station", district: "Main Street", x: 2780, y: 1262, w: 280, h: 150,
     door: { x: 2920, y: 1244 }, color: "#b23a34", roof: "#54585e", trim: "#f3ead2", type: "fire_station", cost: 150,
-    perk: "Storms do half the damage.",
-    desc: "Engine No. 1 stands ready. Storms do half the damage while the crew keeps watch.",
+    perk: "Halves the damage done by storms.",
+    desc: "Engine No. 1 stands ready. Storms do half the damage with the crew on watch.",
   },
   {
     id: "drive_in", name: "Starlight Drive-In", district: "Foundry Blvd", x: 1740, y: 1856, w: 520, h: 270,
     door: { x: 2000, y: 1836 }, color: "#4a4f5c", roof: "#f4f1e6", trim: "#f5d061", type: "drive_in", cost: 200,
-    perk: "Movie dates under the stars.",
-    desc: "Park up, hang the speaker on the window and share the popcorn.",
+    perk: "Offers movie dates under the stars.",
+    desc: "Park the car, hang the speaker on the window, and share some popcorn.",
   },
   {
     id: "house_whitaker", name: "Whitaker Residence", district: "Maple Lane", x: 1850, y: 572, w: 230, h: 140,
     door: { x: 1965, y: 552 }, color: "#d9b8d4", roof: "#5b4a63", trim: "#ffffff", type: "mailbox", cost: 90,
-    perk: "Two new neighbors, and more taxes for repairs.", desc: "A freshly built ranch house.",
+    perk: "Brings two new neighbors and more tax revenue for repairs.", desc: "A freshly built ranch house.",
   },
 ];
 
@@ -504,35 +504,35 @@ export const FURNITURE_ITEMS = [
     "name": "Walnut Hi-Fi Console Radio",
     "price": 35,
     "happiness": 10,
-    "desc": "+10 daily mood & jazz vibes"
+    "desc": "Fills your home with jazz. Adds 8 mood each morning."
   },
   {
     "id": "turquoise_fridge",
     "name": "1955 Turquoise Frigidaire",
     "price": 55,
     "happiness": 12,
-    "desc": "Cuts daily grocery bill by $2"
+    "desc": "Cuts your daily grocery bill by $2."
   },
   {
     "id": "bw_tv",
     "name": "17-Inch Console Television",
     "price": 85,
     "happiness": 18,
-    "desc": "+18 daily mood & cozy partner nights"
+    "desc": "Brings cozy evenings home."
   },
   {
     "id": "patio_grill",
     "name": "Backyard Charcoal Patio Grill",
     "price": 65,
     "happiness": 14,
-    "desc": "Great for weekend neighbor cookouts"
+    "desc": "Perfect for weekend cookouts with the neighbors."
   },
   {
     "id": "midcentury_sofa",
     "name": "Mustard Tufted Sofa Set",
     "price": 75,
     "happiness": 15,
-    "desc": "+15 energy recovery when resting"
+    "desc": "Adds 15 energy each time you sleep at home."
   }
 ];
 
@@ -540,7 +540,7 @@ export const PARTNERS = [
   {
     "id": "betty",
     "name": "Betty Miller",
-    "role": "Starlight Diner Waitress & Baker",
+    "role": "Starlight Diner Waitress and Baker",
     "hangout": "diner",
     "favorite": "Cherry Milkshake",
     "bio": "Always smiling behind the chrome counter; dreams of opening Maplewood's best pie shop.",
@@ -598,13 +598,13 @@ export const DELIVERY_STOPS = [
   },
   {
     "id": "diner_box",
-    "name": "Starlight Diner Drop",
+    "name": "Starlight Diner",
     "x": 810,
     "y": 1035
   },
   {
     "id": "bank_box",
-    "name": "First National Bank Drop",
+    "name": "First National Bank",
     "x": 1270,
     "y": 1035
   },

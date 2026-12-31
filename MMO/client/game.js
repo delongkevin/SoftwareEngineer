@@ -1,4 +1,4 @@
-/* Maplewood 1955 — Open-World 1950s Life Simulator MMO Benchmark Client */
+/* Maplewood 1955 — Open-World 1950s Life Simulator Client */
 (() => {
   const canvas = document.getElementById("world-canvas");
   const ctx = canvas.getContext("2d");
@@ -786,7 +786,7 @@
     cam.x += (local.x - cam.x) * Math.min(1, dt * 8);
     cam.y += (local.y - cam.y) * Math.min(1, dt * 8);
 
-    // Interpolate remote MMO entities smoothly
+    // Interpolate remote entities smoothly
     for (const e of remoteEntities.values()) {
       e.x += (e.tx - e.x) * Math.min(1, dt * 12);
       e.y += (e.ty - e.y) * Math.min(1, dt * 12);
@@ -1103,7 +1103,7 @@
       ctx.stroke();
     }
 
-    // 7. Remote Online Players & Simulated MMO Citizens
+    // 7. Remote Online Players & Simulated Citizens
     for (const e of remoteEntities.values()) {
       if (e.drv) {
         drawClassicCar(e.x, e.y, e.a, e.cc || "#48bfb2", "#fff", isNight);

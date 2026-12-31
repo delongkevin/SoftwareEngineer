@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Maplewood 1955 — Authoritative 20Hz Open-World Life Simulator MMO Benchmark Server
+Maplewood 1955 — Authoritative 20Hz Open-World Life Simulator Server
 Pure Python 3 stdlib (asyncio + RFC 6455 WebSocket + HTTP + SQLite + Spatial Hash AOI)
 """
 
@@ -227,7 +227,7 @@ async def ws_read_frame(reader: asyncio.StreamReader):
 
 
 # ---------------------------------------------------------------------------
-# Authoritative World & MMO Benchmark Simulation Engine
+# Authoritative World Simulation Engine
 # ---------------------------------------------------------------------------
 class ClientSession:
     def __init__(self, cid: str, writer: asyncio.StreamWriter, profile: dict):
@@ -271,7 +271,7 @@ class ClientSession:
 
 
 class SimulatedCitizen:
-    """Server-side simulated MMO citizen/driver for live stress-testing & bustling 1950s town life."""
+    """Server-side simulated citizen/driver for live stress-testing & bustling 1950s town life."""
 
     FIRST_NAMES = [
         "Walt", "Peggy", "Frank", "Doris", "Harold", "Mabel", "Eugene", "Ruth",
@@ -354,7 +354,7 @@ class SimulatedCitizen:
         }
 
 
-class MMOServer:
+class GameServer:
     def __init__(self):
         self.db = init_db()
         self.sessions: dict[str, ClientSession] = {}
@@ -364,7 +364,7 @@ class MMOServer:
         self.world_time_minutes = 8 * 60 + 30  # Starts at 8:30 AM, 1955!
         self.chat_log = deque(maxlen=40)
 
-        # Live MMO benchmark telemetry
+        # Live server statistics
         self.tick_ms_history = deque(maxlen=60)
         self.last_tick_ms = 0.0
         self.avg_tick_ms = 0.0
@@ -620,14 +620,14 @@ class MMOServer:
             else:
                 n = max(1, min(100, int(msg.get("count", 25))))
                 self.spawn_bots(n)
-                reply_msg = f"Benchmark: spawned +{n} simulated MMO citizens (Total active bots: {len(self.bots)})."
+                reply_msg = f"Benchmark: spawned +{n} simulated citizens (Total active bots: {len(self.bots)})."
 
         elif act == "bench_clear_bots":
             if not self.can_use_bench(msg.get("admin_key", "")):
                 reply_msg = "Benchmark stress controls are locked on this public server."
             else:
                 self.clear_bots()
-                reply_msg = "Benchmark: cleared all simulated MMO citizens."
+                reply_msg = "Benchmark: cleared all simulated citizens."
 
         elif act == "bench_toggle_aoi":
             if not self.can_use_bench(msg.get("admin_key", "")):
@@ -654,7 +654,7 @@ class MMOServer:
             # Advance 1955 town clock (~1 game minute every 1.25 real seconds -> 30-min full day/night cycle)
             self.world_time_minutes = (self.world_time_minutes + 0.04) % (24 * 60)
 
-            # 1. Step all simulated MMO citizens
+            # 1. Step all simulated citizens
             for bot in self.bots:
                 bot.step(TICK_DT, now)
 
@@ -974,10 +974,10 @@ class MMOServer:
 
 
 async def main():
-    mmo = MMOServer()
-    server = await asyncio.start_server(mmo.handle_connection, HOST, PORT)
-    print(f"Maplewood 1955 MMO Server listening on http://localhost:{PORT} (ws://localhost:{PORT}/ws)", flush=True)
-    asyncio.create_task(mmo.tick_loop())
+    game_server = GameServer()
+    server = await asyncio.start_server(game_server.handle_connection, HOST, PORT)
+    print(f"Maplewood 1955 Server listening on http://localhost:{PORT} (ws://localhost:{PORT}/ws)", flush=True)
+    asyncio.create_task(game_server.tick_loop())
     async with server:
         await server.serve_forever()
 
@@ -986,4 +986,4 @@ if __name__ == "__main__":
     try:
         asyncio.run(main())
     except KeyboardInterrupt:
-        print("\nMaplewood 1955 MMO Server stopped.")
+        print("\nMaplewood 1955 Server stopped.")

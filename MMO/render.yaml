@@ -1,4 +1,4 @@
-# Render Blueprint for Maplewood 1955 MMO Server
+# Render Blueprint for Maplewood 1955 Server
 # Connect your GitHub repo in Render -> New -> Blueprint to deploy automatically.
 # Note: On a paid Render Starter plan, uncomment the `disk:` block below to keep
 # SQLite player saves across redeploys.

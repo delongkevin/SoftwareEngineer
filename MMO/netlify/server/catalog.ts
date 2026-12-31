@@ -79,9 +79,9 @@ export const ROUTES: Record<string, Route> = {
   // The stops for mail are in world-data.ts, shared with older saves.
   taxi_driver: {
     title: "Taxi Shift", building: "bus_depot", count: 4, reward: 36, energy: 20,
-    pitch: "Two fares are waiting. Pick each one up and take them where they're going.",
-    start: "Taxi shift started! Pick up your first fare.", ledger: "Taxi Shift Fares",
-    verbs: ["pick up your fare at", "drop off your fare at"],
+    pitch: "Two passengers are waiting. Pick each one up and drive them to their destination.",
+    start: "Taxi shift started. Pick up your first passenger.", ledger: "Taxi Shift",
+    verbs: ["pick up your passenger at", "drop off your passenger at"],
     stops: [
       stop("taxi_home", "Maple Lane", 800, 405), stop("taxi_miller", "Miller Residence", 1200, 395), stop("taxi_jenkins", "Jenkins Residence", 1965, 395),
       stop("taxi_diner", "Starlight Diner", 810, 1035), stop("taxi_bank", "First National Bank", 1270, 1035), stop("taxi_post", "Post Office", 1930, 1035),
@@ -91,8 +91,8 @@ export const ROUTES: Record<string, Route> = {
   },
   beach_patrol: {
     title: "Beach Patrol", building: "beach_patrol_hq", count: 3, reward: 26, energy: 20,
-    pitch: "Walk or drive the sand and look in on three posts.",
-    start: "Patrol started! Check the three posts on your map.", ledger: "Beach Patrol Shift", verbs: ["check on"],
+    pitch: "Walk or drive along the sand and check on three posts.",
+    start: "Patrol started. Check on the three posts shown on your map.", ledger: "Beach Patrol", verbs: ["check on"],
     stops: [
       stop("west_tower", "West Lifeguard Tower", 8330, 1330), stop("palm_camp", "Palm Grove Picnickers", 8760, 1270),
       stop("volleyball", "Volleyball Court", 9420, 1250), stop("old_pier", "Old Pier", 9780, 1370), stop("east_tower", "East Lifeguard Tower", 10330, 1330),
@@ -100,8 +100,8 @@ export const ROUTES: Record<string, Route> = {
   },
   ore_hauler: {
     title: "Ore Haul", building: "silver_mine", count: 3, reward: 44, energy: 25,
-    pitch: "Take supplies around the mountain on icy roads. Good money for a steady hand.",
-    start: "Loaded up! Three drops around Silver Ridge.", ledger: "Silver Ridge Haulage", verbs: ["unload at"],
+    pitch: "Haul supplies around the mountain on icy roads. It pays well for a steady hand.",
+    start: "Your car is loaded. Make three deliveries around Silver Ridge.", ledger: "Ore Haul", verbs: ["unload at"],
     stops: [
       stop("ore_station", "Silver Ridge Station", 14320, 875), stop("ore_lodge", "Timberline Lodge", 14710, 875), stop("ore_birch", "Birch Cabin", 14430, 1550),
       stop("ore_foreman", "Foreman's Cabin", 15530, 1550), stop("ore_ranger", "Ranger Cabin", 14590, 1050), stop("ore_east", "East Switchback", 16180, 1455),

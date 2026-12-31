@@ -349,7 +349,7 @@ export class Game {
           })
           .catch((err) => {
             console.error("Join failed:", err);
-            this.rejectJoin(socket, "Town Hall couldn't open your records. Please try again in a moment.");
+            this.rejectJoin(socket, "We couldn't load your saved game. Please try again in a moment.");
           })
           .finally(() => {
             joining = false;
@@ -375,7 +375,7 @@ export class Game {
       this.sessions.size >= MAX_CLIENTS && (isBot || !this.findPlayer(name));
 
     if (isFull()) {
-      this.rejectJoin(socket, "Maplewood is currently at capacity. Try again shortly.");
+      this.rejectJoin(socket, "Maplewood is full right now. Please try again shortly.");
       return;
     }
 
@@ -408,7 +408,7 @@ export class Game {
       chat_log: this.chatLog, town: this.townView(town),
     });
     session.townVersion = town.version;
-    if (!isBot) this.broadcastChat("Town Bell", `${name} arrived in Maplewood, 1955!`, "news");
+    if (!isBot) this.broadcastChat("Town Bell", `${name} has arrived in town.`, "news");
     return session;
   }
 
@@ -417,7 +417,7 @@ export class Game {
     const key = `${ip}\n${name}`;
     for (const [k, v] of this.badPins) if (v.resetAt <= now) this.badPins.delete(k);
     if (pin && (this.badPins.get(key)?.count ?? 0) >= MAX_BAD_PINS) {
-      this.rejectJoin(socket, "Too many incorrect PINs. Wait ten minutes and try again.");
+      this.rejectJoin(socket, "Too many incorrect PINs. Please wait ten minutes and try again.");
       return false;
     }
     const result = await authenticate(name, pin);
@@ -449,7 +449,7 @@ export class Game {
     if (!this.sessions.delete(session.id)) return;
     session.save();
     if (announce && !session.isBot) {
-      this.broadcastChat("Town Bell", `${session.profile.name} stepped away from Maplewood.`, "news");
+      this.broadcastChat("Town Bell", `${session.profile.name} has left town.`, "news");
     }
     if (this.sessions.size === 0) this.stop();
   }
@@ -540,7 +540,7 @@ export class Game {
       const damage = hitPothole(s.profile, num(msg.v, 0, 0, top));
       if (!damage) return;
       s.save();
-      this.send(s.socket, { type: "profile", profile: forClient(s.profile), toast: `Pothole! ${damage}% damage to your car.` });
+      this.send(s.socket, { type: "profile", profile: forClient(s.profile), toast: `You hit a pothole. Your car took ${damage}% damage.` });
       return;
     }
 
@@ -610,10 +610,10 @@ export class Game {
     if (died) {
       revertToCheckpoint(s.profile);
       s.place(HOME_SPAWN);
-      this.broadcastChat("Maplewood Gazette", `${s.profile.name} was badly hurt in an accident. Drive safely, folks!`, "news");
+      this.broadcastChat("Maplewood Gazette", `${s.profile.name} was badly hurt in an accident. Please drive safely.`, "news");
     } else if (report.damage > 0 && carDamage(s.profile) >= WRECKED) {
       const cause = otherName ? ` after a collision with ${otherName}` : "";
-      this.broadcastChat("Maplewood Gazette", `${s.profile.name}'s car is a wreck${cause}!`, "news");
+      this.broadcastChat("Maplewood Gazette", `${s.profile.name}'s car was wrecked${cause}.`, "news");
     }
     s.save();
     this.send(s.socket, {
@@ -622,19 +622,19 @@ export class Game {
   }
 
   private bench(msg: Message): string | null {
-    if (!canUseBench(msg.admin_key)) return "Benchmark stress controls are locked on this public server.";
+    if (!canUseBench(msg.admin_key)) return "These controls are locked on this server.";
     switch (msg.action) {
       case "bench_spawn_bots": {
         const count = Math.trunc(num(msg.count, 25, 1, 100));
         this.spawnBots(count);
-        return `Benchmark: spawned +${count} simulated MMO citizens (Total active bots: ${this.bots.length}).`;
+        return `Added ${count} simulated townspeople. There are now ${this.bots.length}.`;
       }
       case "bench_clear_bots":
         this.bots = [];
-        return "Benchmark: cleared all simulated MMO citizens.";
+        return "Removed all simulated townspeople.";
       case "bench_toggle_aoi":
         this.aoiEnabled = !this.aoiEnabled;
-        return `Spatial Hash AOI Culling is now ${this.aoiEnabled ? "ON" : "OFF (Full World Broadcast)"}.`;
+        return `Players now receive updates for ${this.aoiEnabled ? "nearby townspeople only" : "the whole world"}.`;
       default:
         return null;
     }

@@ -46,8 +46,8 @@ const JOBS: Record<string, { pay: number; title: string; building: string }> = {
 
 const MAIL: Route = {
   title: "Mail Route", building: "post_office", count: 3, reward: 28, energy: 20,
-  pitch: "Grab 3 urgent parcels and drive to each highlighted golden beacon across Maplewood!",
-  start: "Mail route started! Drive to the 3 highlighted mailboxes on your radar.", ledger: "Maplewood Mail Route Completed",
+  pitch: "Deliver three urgent parcels to the highlighted stops around Maplewood.",
+  start: "Mail route started. Follow the three highlighted stops on your map.", ledger: "Mail Route",
   verbs: ["deliver mail to"], stops: DELIVERY_STOPS,
 };
 
@@ -70,15 +70,15 @@ function completeJob(p: Profile, msg: Message, world: ActionWorld) {
   const jobId = String(msg.job_id);
   const job = own(JOBS, jobId);
   if (!job) return null;
-  if (p.energy < 15) return "Too tired! Go home and rest before taking another shift.";
+  if (p.energy < 15) return "You're too tired for a shift. Get some rest first.";
   const score = Math.max(0, Math.min(100, Math.trunc(Number(msg.score)) || 0));
   const wage = round2(job.pay * world.town.wageFactor(job.building));
   const tip = round2((score / 100) * wage * 0.45);
   const total = round2(wage + tip);
   finishShift(p, jobId, 25);
   cheer(p, score >= 75 ? 6 : 2);
-  earn(p, `${job.title} (+tip)`, total);
-  return `Shift complete! Earned ${usd(total)} (${usd(wage)} wage + ${usd(tip)} bonus).`;
+  earn(p, `${job.title} (with Bonus)`, total);
+  return `Shift complete. Earned ${usd(total)} (${usd(wage)} wage + ${usd(tip)} bonus).`;
 }
 
 function startRoute(p: Profile, msg: Message, world: ActionWorld) {
@@ -87,7 +87,7 @@ function startRoute(p: Profile, msg: Message, world: ActionWorld) {
   if (!route) return null;
   const office = ALL_BUILDINGS.find((b) => b.id === route.building);
   if (!office || Math.hypot(world.x - office.door.x, world.y - office.door.y) > 160) return `Start this job at ${office?.name}.`;
-  if (p.energy < 15) return "Too tired! Get some rest before taking another shift.";
+  if (p.energy < 15) return "You're too tired for a shift. Get some rest first.";
   const pool = [...route.stops];
   const stops: Route["stops"] = [];
   while (stops.length < route.count) {
@@ -107,55 +107,55 @@ function deliverStop(p: Profile, world: ActionWorld) {
   route.done += 1;
   const job = route.job ?? "mail_driver";
   const { title, energy, ledger } = own(ALL_ROUTES, job) ?? MAIL;
-  if (route.done < route.stops.length) return `${stop.name}: done! (${route.done}/${route.stops.length})`;
+  if (route.done < route.stops.length) return `${stop.name}: done (${route.done} of ${route.stops.length}).`;
   finishShift(p, job, energy);
   earn(p, ledger, route.reward);
   p.active_delivery = null;
-  return `${title} finished! Earned ${usd(route.reward)}!`;
+  return `${title} complete. Earned ${usd(route.reward)}.`;
 }
 
 const billsTotal = ({ bills_due: b }: Profile) => round2(b.mortgage + b.utilities + b.groceries + b.claims);
 
 function payBills(p: Profile) {
   const due = billsTotal(p);
-  if (due <= 0) return "All household bills are already paid!";
-  if (p.cash < due) return `Need ${usd(due)} to pay bills (you have ${usd(p.cash)}). Work a shift!`;
-  spend(p, p.bills_due.claims > 0 ? "Paid Household Bills & Accident Claims" : "Paid Household Bills (Mortgage/Util/Food)", due);
+  if (due <= 0) return "Your household bills are already paid.";
+  if (p.cash < due) return `You need ${usd(due)} to pay your bills and have ${usd(p.cash)}. Work a shift to earn more.`;
+  spend(p, p.bills_due.claims > 0 ? "Household Bills and Accident Claims" : "Household Bills", due);
   p.bills_due = { mortgage: 0, utilities: 0, groceries: 0, claims: 0 };
   cheer(p, 8);
-  return `Paid ${usd(due)} in bills! Your credit at First National Bank is spotless.`;
+  return `Paid ${usd(due)} in bills. Your credit at First National Bank is spotless.`;
 }
 
 function buyFurniture(p: Profile, msg: Message) {
   const item = FURNITURE_ITEMS.find((f) => f.id === msg.item_id);
   if (!item) return null;
-  if (p.furniture.includes(item.id)) return `You already own the ${item.name}!`;
-  if (p.cash < item.price) return `Not enough cash for ${item.name} ($${item.price}).`;
+  if (p.furniture.includes(item.id)) return `You already own the ${item.name}.`;
+  if (p.cash < item.price) return `You need $${item.price} for the ${item.name}.`;
   spend(p, `Bought ${item.name}`, item.price);
   p.furniture.push(item.id);
   cheer(p, item.happiness);
-  return `Delivered ${item.name} to your home! (+${item.happiness} mood)`;
+  return `The ${item.name} has been delivered to your home (+${item.happiness} mood).`;
 }
 
 function upgradeHouse(p: Profile) {
   const tier = HOUSE_TIERS[p.house_tier + 1];
-  if (!tier) return "You already own Maplewood's finest Mid-Century Modern Estate!";
-  if (p.cash < tier.cost) return `Need $${tier.cost} down payment for ${tier.name}.`;
-  spend(p, `Upgraded Home: ${tier.name}`, tier.cost);
+  if (!tier) return "You already own the finest home in Maplewood.";
+  if (p.cash < tier.cost) return `You need $${tier.cost} for the ${tier.name}.`;
+  spend(p, `Home Upgrade: ${tier.name}`, tier.cost);
   p.house_tier += 1;
   cheer(p, 18);
-  return `Congratulations! You upgraded to the ${tier.name}!`;
+  return `Congratulations! You now own the ${tier.name}.`;
 }
 
 function refuel(p: Profile) {
   const car = own(CARS, p.car_id) ?? CARS.coupe_52;
   const missing = Math.max(0, car.fuel_cap - p.fuel);
-  if (missing <= 2) return "Your tank is already topped off!";
+  if (missing <= 2) return "Your tank is already full.";
   const cost = Math.max(1, round2((missing / 10) * 0.29 * 4));
-  if (p.cash < cost) return `Need ${usd(cost)} to fill the tank.`;
-  spend(p, "Rocket Gas Fill-Up ($0.29/gal)", cost);
+  if (p.cash < cost) return `You need ${usd(cost)} to fill the tank.`;
+  spend(p, "Gas at Rocket Motors", cost);
   p.fuel = car.fuel_cap;
-  return `Tank filled to 100% for ${usd(cost)}!`;
+  return `Tank filled for ${usd(cost)}.`;
 }
 
 const carAtGarage = (world: ActionWorld) =>
@@ -166,18 +166,18 @@ const LOT = { car_x: GARAGE_LOT.x, car_y: GARAGE_LOT.y, car_angle: GARAGE_LOT.an
 /** Fixes the whole car, or as much of it as the player can afford. */
 function repairCar(p: Profile, world: ActionWorld) {
   const damage = carDamage(p);
-  if (damage <= 0) return "Johnny looks her over: not a scratch!";
-  if (!carAtGarage(world)) return "Bring the car to Rocket Motors first, or have it towed if it won't run.";
+  if (damage <= 0) return "Johnny looks the car over and finds no damage.";
+  if (!carAtGarage(world)) return "Bring the car to Rocket Motors, or have it towed if it won't run.";
   const cost = repairCost(p);
   if (p.cash >= cost) {
-    spend(p, "Rocket Motors Body Shop", cost);
+    spend(p, "Car Repairs", cost);
     p.car_damage[p.car_id] = 0;
     cheer(p, 5);
-    return `Good as new! Johnny fixed your car for ${usd(cost)}.`;
+    return `Good as new. Johnny repaired your car for ${usd(cost)}.`;
   }
-  if (p.cash < 1) return `Repairs cost ${usd(cost)}. Work a shift first: the diner is a walk up Main Street.`;
+  if (p.cash < 1) return `Repairs cost ${usd(cost)}. Work a shift to earn some cash. The diner is within walking distance on Main Street.`;
   const paid = p.cash;
-  spend(p, "Rocket Motors Part Repair", paid);
+  spend(p, "Partial Car Repairs", paid);
   p.car_damage[p.car_id] = Math.max(1, Math.round(damage * (1 - paid / cost)));
   return `${usd(paid)} covered part of the work. Your car still has ${p.car_damage[p.car_id]}% damage.`;
 }
@@ -187,17 +187,17 @@ function towCar(p: Profile, world: ActionWorld) {
   if (carAtGarage(world)) return "Your car is already at Rocket Motors.";
   world.place({ ...LOT, x: GARAGE_DOOR.x, y: GARAGE_DOOR.y + 10, angle: -1.57, in_car: false });
   if (p.cash >= TOW_FEE) {
-    spend(p, "Rocket Motors Tow Truck", TOW_FEE);
+    spend(p, "Tow Truck", TOW_FEE);
     return `Towed to Rocket Motors for ${usd(TOW_FEE)}. Go inside for repairs.`;
   }
   charge(p, TOW_FEE);
-  return `Towed to Rocket Motors. The ${usd(TOW_FEE)} fee went on your bills.`;
+  return `Towed to Rocket Motors. The ${usd(TOW_FEE)} fee was added to your bills.`;
 }
 
 function payClaims(p: Profile) {
   const due = p.bills_due.claims;
   if (due <= 0) return "You have no accident claims to pay.";
-  if (p.cash < due) return `Need ${usd(due)} to settle your claims (you have ${usd(p.cash)}).`;
+  if (p.cash < due) return `You need ${usd(due)} to settle your claims and have ${usd(p.cash)}.`;
   spend(p, "Accident Claims Settled", due);
   p.bills_due.claims = 0;
   return `Settled ${usd(due)} in accident claims.`;
@@ -206,17 +206,17 @@ function payClaims(p: Profile) {
 const MEAL = { price: 3, health: 30 };
 
 function eatMeal(p: Profile) {
-  if (p.health >= 100) return "You feel fine already!";
-  if (p.cash < MEAL.price) return `Need ${usd(MEAL.price)} for the blue plate special.`;
-  spend(p, "Blue Plate Special", MEAL.price);
+  if (p.health >= 100) return "You already have full health.";
+  if (p.cash < MEAL.price) return `You need ${usd(MEAL.price)} for a meal.`;
+  spend(p, "Hot Meal", MEAL.price);
   p.health = Math.min(100, p.health + MEAL.health);
-  return `Meatloaf and mash! Health is up to ${p.health}.`;
+  return `A hot meal does you good. Your health is now ${p.health}.`;
 }
 
 function saveGame(p: Profile, world: ActionWorld) {
   if (Math.hypot(world.x - HOME_SPAWN.x, world.y - HOME_SPAWN.y) > 200) return "You can only save at home.";
   setCheckpoint(p);
-  return "Game saved. If the worst happens, you'll wake up here.";
+  return "Game saved. If the worst happens, you'll return to this point.";
 }
 
 function buyCar(p: Profile, msg: Message, world: ActionWorld) {
@@ -224,8 +224,8 @@ function buyCar(p: Profile, msg: Message, world: ActionWorld) {
   if (!car) return null;
   const owned = p.owned_cars.includes(car.id);
   if (!owned) {
-    if (p.cash < car.price) return `Need $${car.price} for the ${car.name}.`;
-    spend(p, `Purchased ${car.name}`, car.price);
+    if (p.cash < car.price) return `You need $${car.price} for the ${car.name}.`;
+    spend(p, `Bought ${car.name}`, car.price);
     p.owned_cars.push(car.id);
     cheer(p, 15);
   }
@@ -233,7 +233,7 @@ function buyCar(p: Profile, msg: Message, world: ActionWorld) {
   p.fuel = car.fuel_cap;
   // The new car is on the lot, not wherever the old one was left.
   if (!carAtGarage(world)) world.place(LOT);
-  return owned ? `Switched keys to your ${car.name}!` : `Drove off the lot in a shiny ${car.name}!`;
+  return owned ? `You're now driving your ${car.name}.` : `Congratulations on your new ${car.name}!`;
 }
 
 function socialize(p: Profile, msg: Message, world: ActionWorld) {
@@ -243,33 +243,33 @@ function socialize(p: Profile, msg: Message, world: ActionWorld) {
   const grow = (romance: number, mood: number) => {
     p.romance[partner.id] = Math.min(100, current + romance);
     cheer(p, mood);
-    return `(Romance ${p.romance[partner.id]}%)`;
+    return `Romance is now ${p.romance[partner.id]}%.`;
   };
 
   switch (msg.kind) {
     case "chat":
-      if (p.energy < 5) return "Too tired to chat — get some rest at home!";
+      if (p.energy < 5) return "You're too tired to chat. Get some rest first.";
       p.energy -= 5;
-      return `You had a warm conversation with ${partner.name}! ${grow(10, 5)}`;
+      return `You had a warm conversation with ${partner.name}. ${grow(10, 5)}`;
     case "milkshake":
-      if (p.cash < 3.5) return "Need $3.50 for two Starlight milkshakes.";
-      spend(p, `Milkshake Date w/ ${partner.name}`, 3.5);
-      return `Shared cherry milkshakes with ${partner.name}! ${grow(18, 10)}`;
+      if (p.cash < 3.5) return "You need $3.50 for two milkshakes.";
+      spend(p, `Milkshakes with ${partner.name}`, 3.5);
+      return `You shared cherry milkshakes with ${partner.name}. ${grow(18, 10)}`;
     case "cinema":
-      if (p.cash < 6) return "Need $6.00 for two Bijou Cinema tickets & popcorn.";
-      spend(p, `Bijou Cinema Date w/ ${partner.name}`, 6);
-      return `Magical double feature with ${partner.name}! ${grow(26, 15)}`;
+      if (p.cash < 6) return "You need $6.00 for two movie tickets and popcorn.";
+      spend(p, `Movie with ${partner.name}`, 6);
+      return `You enjoyed a double feature with ${partner.name}. ${grow(26, 15)}`;
     case "propose":
       if (current < 75) {
-        return `Build Romance to at least 75% with ${partner.name} first! (Currently ${current}%)`;
+        return `${partner.name} isn't ready yet. Reach 75% romance first (currently ${current}%).`;
       }
       p.partner_id = partner.id;
       p.partner_status = current >= 95 ? "Married" : "Steady Partner";
       p.happiness = 100;
-      world.announce(`${p.name} & ${partner.name} are now ${p.partner_status}!`);
+      world.announce(`${p.name} and ${partner.name} are now ${p.partner_status === "Married" ? "married" : "going steady"}. Congratulations!`);
       return (
-        `${partner.name} said YES!! Status: ${p.partner_status} — ` +
-        "they split your daily mortgage by 35% and boost your morning mood!"
+        `${partner.name} said yes! You're now ${p.partner_status === "Married" ? "married" : "going steady"}. ` +
+        "Your partner pays 35% of your mortgage and lifts your mood each morning."
       );
     default:
       return null;
@@ -297,7 +297,7 @@ function sleep(p: Profile, world: ActionWorld) {
   p.health = 100;
   world.startMorning();
   setCheckpoint(p);
-  return `Good morning! Welcome to Day ${p.day} in Maplewood, 1955. New daily bills posted. Game saved.`;
+  return `Good morning! It's Day ${p.day}. Your new bills have arrived, and your game is saved.`;
 }
 
 // --- Looking after the town --------------------------------------------------
@@ -317,7 +317,7 @@ function addCivic(p: Profile, points: number, world: ActionWorld) {
   const before = civicRank(p);
   p.civic += points;
   const rank = civicRank(p);
-  if (rank !== before) world.announce(`${p.name} is now known as "${rank.title}".`);
+  if (rank !== before) world.announce(`${p.name} has earned the title ${rank.title}.`);
 }
 
 /** One round of hands-on work. `points` is condition restored, or percent of a project. */
@@ -330,14 +330,14 @@ function helpRepair(p: Profile, msg: Message, world: ActionWorld) {
   const id = String(msg.id);
   const site = kind && town.site(kind, id);
   if (!kind || !site) return "Someone just finished that job.";
-  if (world.inCar) return "Step out of the car to lend a hand.";
+  if (world.inCar) return "Get out of the car to lend a hand.";
   const building = kind === "building" || kind === "project" ? town.placeOf(id) : undefined;
   const distance = building ? distanceTo(building, world.x, world.y) : Math.hypot(site.x - world.x, site.y - world.y);
   if (distance > WORK_ROUND.reach) return "Walk closer to lend a hand.";
-  if (p.energy < WORK_ROUND.energy) return "Too tired to help. Get some rest at home.";
+  if (p.energy < WORK_ROUND.energy) return "Too tired to help. Get some rest first.";
   const done = town.work(kind, id, kind === "project" ? WORK_ROUND.project : WORK_ROUND.points);
   if (done <= 0) {
-    return kind === "project" ? "No money for materials. A donation at the notice board gets this going." : "That's in fine shape already.";
+    return kind === "project" ? "No money for materials yet. A donation at the notice board will get this started." : "This is already in good condition.";
   }
   p.energy -= WORK_ROUND.energy;
   addCivic(p, 1, world);
@@ -345,13 +345,13 @@ function helpRepair(p: Profile, msg: Message, world: ActionWorld) {
   const pay = Math.min(WORK_ROUND.pay, Math.floor(town.state.fund * 100) / 100);
   if (pay > 0) {
     town.state.fund -= pay;
-    earn(p, "Public Works Day Wages", pay);
+    earn(p, "Public Works Wages", pay);
   }
   const after = town.site(kind, id);
   if (after && after.c < 100) return null;
   cheer(p, 4);
-  if (kind === "project" || kind === "building") world.announce(`${p.name} helped finish the job: ${site.name}.`);
-  return `Job done: ${site.name}. The town thanks you!`;
+  if (kind === "project" || kind === "building") world.announce(`${p.name} helped finish a job: ${site.name}.`);
+  return `Job done: ${site.name}. The town thanks you.`;
 }
 
 const GIFTS = [5, 20, 50];
@@ -359,7 +359,7 @@ const GIFTS = [5, 20, 50];
 function donate(p: Profile, msg: Message, world: ActionWorld) {
   const amount = GIFTS.find((g) => g === msg.amount);
   if (!amount) return null;
-  if (p.cash < amount) return `You don't have ${usd(amount)} to give.`;
+  if (p.cash < amount) return `You don't have ${usd(amount)} to donate.`;
   const cause = world.town.donate(msg.project_id, amount);
   if (!cause) return "That project is already finished.";
   spend(p, `Donation: ${cause}`, amount);
@@ -370,35 +370,35 @@ function donate(p: Profile, msg: Message, world: ActionWorld) {
     p.checkpoint.cash = Math.max(0, round2(p.checkpoint.cash - amount));
     p.checkpoint.civic = p.civic;
   }
-  world.announce(`${p.name} gave ${usd(amount)}: ${cause}.`);
-  return `Thank you! ${usd(amount)} went to: ${cause}.`;
+  world.announce(`${p.name} donated ${usd(amount)} to a town cause: ${cause}.`);
+  return `Thank you. Your ${usd(amount)} donation supports: ${cause}.`;
 }
 
 function eatPie(p: Profile, { town }: ActionWorld) {
   if (!town.isBuilt("pie_shop")) return null;
   const cap = (HOUSE_TIERS[p.house_tier] ?? HOUSE_TIERS[0]).max_energy;
-  if (p.energy >= cap) return "You're wide awake already!";
-  if (p.cash < 2) return "Need $2.00 for pie and coffee.";
-  spend(p, "Pie & Coffee", 2);
+  if (p.energy >= cap) return "You already have full energy.";
+  if (p.cash < 2) return "You need $2.00 for pie and coffee.";
+  spend(p, "Pie and Coffee", 2);
   p.energy = Math.min(cap, p.energy + 20);
-  return `Cherry pie and hot coffee! Energy is up to ${Math.round(p.energy)}.`;
+  return `Cherry pie and hot coffee. Your energy is up to ${Math.round(p.energy)}.`;
 }
 
 function seeDoctor(p: Profile, { town }: ActionWorld) {
   if (!town.isBuilt("clinic")) return null;
-  if (p.health >= 100) return "The doctor finds nothing wrong with you.";
-  if (p.cash < 6) return "Need $6.00 to see the doctor.";
+  if (p.health >= 100) return "The doctor gives you a clean bill of health.";
+  if (p.cash < 6) return "You need $6.00 to see the doctor.";
   spend(p, "Doctor's Visit", 6);
   p.health = 100;
-  return "Stitched up and good to go. Health is back to 100.";
+  return "The doctor patched you up. Your health is fully restored.";
 }
 
 function playBall(p: Profile, { town }: ActionWorld) {
   if (!town.isBuilt("ballpark")) return null;
-  if (p.energy < 10) return "Too tired for baseball. Get some rest first.";
+  if (p.energy < 10) return "You're too tired for baseball. Get some rest first.";
   p.energy -= 10;
   cheer(p, 12);
-  return pick(["You hit one over the fence!", "A diving catch at third base!", "Struck out, but what a game!"]) + " (+12 mood)";
+  return pick(["You hit one over the fence!", "You made a diving catch at third base!", "You struck out, but what a game!"]) + " Your mood improved by 12.";
 }
 
 // --- Looks, paint and travel ---------------------------------------------------
@@ -428,35 +428,35 @@ function buyGarment(p: Profile, msg: Message, world: ActionWorld) {
   if (p.wardrobe.includes(item.id)) return `You already own the ${item.name}.`;
   const shop = atDoor("clothing", world.x, world.y, (id) => world.town.isBuilt(id));
   if (shop?.id !== item.shop) return `The ${item.name} is sold at ${ALL_BUILDINGS.find((b) => b.id === item.shop)?.name}.`;
-  if (p.cash < item.price) return `Need ${usd(item.price)} for the ${item.name}.`;
+  if (p.cash < item.price) return `You need ${usd(item.price)} for the ${item.name}.`;
   spend(p, `Bought ${item.name}`, item.price);
   p.wardrobe.push(item.id);
   p.look[item.slot] = item.id;
   cheer(p, 5);
-  return `Looking sharp in your new ${item.name}!`;
+  return `You're now wearing your new ${item.name}.`;
 }
 
 function paintCar(p: Profile, msg: Message, world: ActionWorld) {
   const paint = CAR_PAINTS.find((c) => c.color === msg.color);
   if (!paint) return null;
   if (!carAtGarage(world)) return "Bring the car to Rocket Motors for a paint job.";
-  if (p.cash < PAINT_PRICE) return `Need ${usd(PAINT_PRICE)} for a paint job.`;
+  if (p.cash < PAINT_PRICE) return `You need ${usd(PAINT_PRICE)} for a paint job.`;
   spend(p, `Paint Job: ${paint.name}`, PAINT_PRICE);
   p.car_paint[p.car_id] = paint.color;
   cheer(p, 4);
-  return `Two coats of ${paint.name}. She looks brand new!`;
+  return `Your car is now ${paint.name} and looks brand new.`;
 }
 
 function restAtInn(p: Profile, world: ActionWorld) {
   const inn = atDoor("inn", world.x, world.y, (id) => world.town.isBuilt(id));
   if (!inn) return null;
   const cap = (HOUSE_TIERS[p.house_tier] ?? HOUSE_TIERS[0]).max_energy;
-  if (p.energy >= cap && p.health >= 100) return "You feel rested already!";
-  if (p.cash < 5) return "Need $5.00 for a room.";
-  spend(p, `A Nap at ${inn.name}`, 5);
+  if (p.energy >= cap && p.health >= 100) return "You're already well rested.";
+  if (p.cash < 5) return "You need $5.00 for a room.";
+  spend(p, `Room at ${inn.name}`, 5);
   p.energy = Math.max(p.energy, Math.min(cap, p.energy + 50));
   p.health = Math.min(100, p.health + 20);
-  return `A good nap at ${inn.name}! Energy is up to ${Math.round(p.energy)}.`;
+  return `You had a good nap. Your energy is now ${Math.round(p.energy)}.`;
 }
 
 /** Your car comes along, so nobody is stranded. The way home is free for the same reason. */
@@ -466,10 +466,10 @@ function travel(p: Profile, msg: Message, world: ActionWorld) {
   if (!to || to === worldAt(world.x) || !isOpen(to, isBuilt)) return null;
   if (world.inCar || !atDoor("station", world.x, world.y, isBuilt)) return "Tickets are sold inside the station.";
   const fare = to === WORLDS[0] ? 0 : TICKET;
-  if (p.cash < fare) return `Need ${usd(fare)} for a ticket to ${to.name}.`;
+  if (p.cash < fare) return `You need ${usd(fare)} for a ticket to ${to.name}.`;
   if (fare) spend(p, `Ticket to ${to.name}`, fare);
   world.place({ ...to.arrive, in_car: false });
-  return `Welcome to ${to.name}! Your car came along and is parked nearby.`;
+  return `Welcome to ${to.name}! Your car is parked nearby.`;
 }
 
 /** Applies one player action to their profile and returns the toast to show. */
@@ -479,7 +479,7 @@ export function applyAction(p: Profile, msg: Message, world: ActionWorld): strin
     case "start_delivery": return startRoute(p, msg, world);
     case "cancel_route":
       p.active_delivery = null;
-      return "You handed the job back.";
+      return "Job canceled.";
     case "set_look": return setLook(p, msg);
     case "buy_garment": return buyGarment(p, msg, world);
     case "paint_car": return paintCar(p, msg, world);

@@ -100,7 +100,7 @@ export function freshTown(): TownState {
     potholes: [{ id: "hole_1", x: 1050, y: 1165, c: 55 }, { id: "hole_2", x: 1330, y: 440, c: 60 }],
     next_pothole: 3,
     projects: {},
-    news: [{ day: 1, text: "The town council votes to build. First on the list: a pie shop." }],
+    news: [{ day: 1, text: "The town council has voted to build. First on the list is a pie shop." }],
   };
 }
 
@@ -181,7 +181,7 @@ export class Town {
     const building = isPaint ? this.buildings.find((b) => b.id === id.slice(6)) : LOTS.find((l) => l.id === id);
     if (!building) return undefined;
     if (isPaint) {
-      return { id, building, isPaint, name: `Repaint the ${building.name}`, cost: PAINT_COST, perk: "A fresh new color." };
+      return { id, building, isPaint, name: `Repaint ${building.name}`, cost: PAINT_COST, perk: "Gives the building a fresh new color." };
     }
     const { name, cost, perk } = building as Lot;
     return { id, building, isPaint, name, cost, perk };
@@ -208,7 +208,7 @@ export class Town {
     const candidates = this.buildings.filter((b) => this.state.buildings[b.id] && !["park", "ballpark", "drive_in"].includes(b.type));
     const next = candidates[Math.floor(this.random() * candidates.length)];
     this.progress(`paint:${next.id}`);
-    this.news(`The council picks a new color for the ${next.name}.`);
+    this.news(`The council has picked a new color for ${next.name}.`);
   }
 
   /** Percent of a project that can be built with the money at hand. */
@@ -237,11 +237,11 @@ export class Town {
       delete this.state.projects[id];
       const b = this.state.buildings[building.id];
       if (b) Object.assign(b, { c: 100, paint: (b.paint + 1) % PAINT_COLORS });
-      this.news(`The ${building.name} has a fresh coat of paint.`);
+      this.news(`Freshly painted: ${building.name}.`);
     } else {
       this.state.projects[id] = { paid: 0, work: 100 };
       if (building.type !== "road") this.state.buildings[id] = { c: 100, paint: 0 };
-      this.news(`Ribbon cut! The ${building.name} is finished.`, true);
+      this.news(`The ribbon is cut! The ${building.name} is finished.`, true);
     }
     this.planRepaint();
   }
@@ -316,7 +316,7 @@ export class Town {
     const kind = kinds.find((k) => k === "lamp" || k === "tree" || k === "building");
     const places = kind === "lamp" ? LAMPS : kind === "tree" ? TREES : this.buildings.filter((b) => this.state.buildings[b.id]);
     const site = kind && this.site(kind, places[Math.floor(this.random() * places.length)].id);
-    return site && { ...site, routine: true, name: kind === "tree" ? "Tending the trees" : kind === "lamp" ? "Checking the street lamps" : `Checking on the ${site.name}` };
+    return site && { ...site, routine: true, name: kind === "tree" ? "Tending the trees" : kind === "lamp" ? "Checking the street lamps" : `Checking on ${site.name}` };
   }
 
   /** The project the crew can afford to work on now. */
@@ -361,7 +361,7 @@ export class Town {
     if (kind === "building") {
       const points = Math.min(35, 4 + damage * 0.5);
       f.c = Math.max(5, f.c - points);
-      return { name: `the ${site.name}`, claim: this.collect(1 + points * 0.3) };
+      return { name: site.name, claim: this.collect(1 + points * 0.3) };
     }
     const before = f.c;
     f.c = Math.max(0, f.c - (kind === "lamp" ? 30 + damage * 4 : 10 + damage * 1.3));
@@ -404,7 +404,7 @@ export class Town {
       const options = WEATHER[this.season];
       state.weather = options[Math.floor(this.random() * options.length)];
       state.weather_hours = 4 + Math.floor(this.random() * 7);
-      if (state.weather === "storm") this.news("Storm clouds roll in over Maplewood.", true);
+      if (state.weather === "storm") this.news("Storm clouds are rolling in over Maplewood.", true);
     }
     const storm = state.weather === "storm" ? (this.isBuilt("fire_station") ? 0.5 : 1) : 0;
     const wet = storm > 0 || state.weather === "rain" || state.weather === "snow";
@@ -429,7 +429,7 @@ export class Town {
       const b = this.buildings.find((candidate) => candidate.id === id);
       if (b) {
         state.buildings[id].c = Math.max(5, state.buildings[id].c - 22);
-        this.news(`The storm tore into the ${b.name}.`);
+        this.news(`The storm damaged ${b.name}.`);
       }
     }
     this.version++;
@@ -455,7 +455,7 @@ export class Town {
     let taxes = 0;
     for (const b of this.buildings) taxes += (TAXPAYERS[b.type] ?? 10) * ((state.buildings[b.id]?.c ?? 0) / 100);
     state.fund = Math.max(state.fund, Math.min(MAX_FUND, state.fund + taxes));
-    if (this.season !== before) this.news(`${this.season[0].toUpperCase()}${this.season.slice(1)} ${this.year} comes to Maplewood.`, true);
+    if (this.season !== before) this.news(`${this.season[0].toUpperCase()}${this.season.slice(1)} ${this.year} has come to Maplewood.`, true);
   }
 
   /** Someone slept: skip to the next morning, unless the day has only just begun. */

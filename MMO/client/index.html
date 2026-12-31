@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Maplewood 1955 — Open-World 1950s Life Simulator MMO</title>
+  <title>Maplewood 1955 — Open-World 1950s Life Simulator</title>
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
@@ -13,11 +13,11 @@
   <!-- Title / Join Overlay -->
   <div id="login-overlay" class="overlay">
     <div class="retro-card login-card">
-      <div class="retro-badge">ESTABLISHED 1955 • OPEN-WORLD MMO BENCHMARK</div>
+      <div class="retro-badge">ESTABLISHED 1955 • OPEN-WORLD LIFE SIMULATOR</div>
       <h1>MAPLEWOOD <span>1955</span></h1>
       <p class="subtitle">
         Cruise Main Street in a finned classic, manage your suburban home &amp; monthly ledger,
-        clock into daily shifts, find a partner at Starlight Diner, and stress-test real-time MMO networking.
+        clock into daily shifts, and find a partner at Starlight Diner.
       </p>
       <div class="input-row">
         <input id="player-name-input" type="text" maxlength="18" placeholder="Citizen Name (e.g. Marty)" value="Marty" />
@@ -30,7 +30,7 @@
         <span><b>F</b> Enter / Exit Car</span>
         <span><b>E</b> Enter Building / Deliver</span>
         <span><b>H</b> Car Horn</span>
-        <span><b>B</b> MMO Benchmark</span>
+        <span><b>B</b> Server Statistics</span>
       </div>
     </div>
   </div>
@@ -55,7 +55,7 @@
     </div>
 
     <div class="hud-actions">
-      <button id="btn-toggle-bench" class="btn-chip" title="Toggle Live MMO Benchmark (B)">MMO Bench <span id="bench-pill-ms">0.0ms</span></button>
+      <button id="btn-toggle-bench" class="btn-chip" title="Toggle Live Server Statistics (B)">Server <span id="bench-pill-ms">0.0ms</span></button>
       <button id="btn-mute" class="btn-chip" title="Toggle Retro Audio">SFX: ON</button>
     </div>
   </header>
@@ -66,7 +66,7 @@
   <!-- Context Prompt (Press E / F) -->
   <div id="context-prompt" class="hidden"></div>
 
-  <!-- Bottom-Left Live MMO Chat -->
+  <!-- Bottom-Left Town Chat -->
   <aside id="chat-panel" class="hidden">
     <div id="chat-messages"></div>
     <form id="chat-form">
@@ -84,10 +84,10 @@
     </div>
   </aside>
 
-  <!-- Live MMO Benchmark Telemetry Drawer -->
+  <!-- Server Statistics Drawer -->
   <aside id="bench-panel" class="retro-card hidden">
     <div class="panel-header">
-      <h3>LIVE MMO BENCHMARK</h3>
+      <h3>LIVE SERVER STATISTICS</h3>
       <button id="btn-close-bench" class="btn-x">×</button>
     </div>
     <div class="bench-grid">
