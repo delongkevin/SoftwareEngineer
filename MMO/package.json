@@ -1,0 +1,26 @@
+{
+  "name": "maplewood-1955",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "netlify dev",
+    "db:generate": "drizzle-kit generate",
+    "test": "tsx --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@netlify/database": "^2.0.6",
+    "@netlify/server": "^0.2.4",
+    "drizzle-orm": "^1.0.0-beta.22",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/ws": "^8.18.2",
+    "drizzle-kit": "^1.0.0-beta.22",
+    "tsx": "^4.23.18"
+  }
+}
