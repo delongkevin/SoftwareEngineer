@@ -9,7 +9,7 @@ Static client in `public/`, plus one Netlify Server that owns the live world ove
 - `public/settings.js`: display settings (`TownSettings`): values in `localStorage`, `ui-` body classes and CSS variables, the settings form
 - `public/audio.js`: Web Audio sound effects
 - `netlify/server/index.ts`: HTTP and WebSocket entry, server config, shutdown
-- `netlify/server/game.ts`: sessions, joining, chat, 20 Hz tick, area-of-interest culling, benchmark controls
+- `netlify/server/game.ts`: sessions, joining, chat, 20 Hz tick, area-of-interest culling, server statistics controls
 - `netlify/server/actions.ts`: economy and social rules, as functions over a profile
 - `netlify/server/accidents.ts`: who is at fault, damage, injuries, claims and payouts
 - `netlify/server/ledger.ts`: cash, bills and mood changes shared by actions and accidents
@@ -63,6 +63,13 @@ The game is meant to keep growing. `tests/worlds.test.ts` checks that new entrie
 - Worlds share one coordinate space. The client keeps only the current world in `world`; the full map is in `atlas`.
 - Crews, wear, taxes and seasons belong to original Maplewood only. Buildings elsewhere have no saved condition and count as 100%.
 - The server keeps players inside their world. Only `travel` moves them to another.
+
+## Writing for players
+
+- Never call the game an "MMO", in the game or its documentation. The folder name, the `MMO_` settings and the host app names of the Python version stay, because deployments depend on them.
+- Headings and buttons use title case; labels, notes and messages are full sentences. Use serial commas, "and" instead of "&" outside proper names, and exclamation marks only for greetings, celebrations and speech.
+- No developer terms (tick, AOI, bot, benchmark) outside the server statistics panel.
+- `game.js` picks a sound by looking for "Earned", "Paid", "Romance" or "said yes" in a server message. Keep those words, or change both sides.
 
 ## Conventions
 

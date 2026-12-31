@@ -4,27 +4,27 @@ window.TownSettings = (() => {
   const STORE_KEY = "maplewood55_settings";
 
   const SECTIONS = [
-    { title: "On screen", items: [
-      { key: "clean", type: "toggle", initial: false, label: "Hide all panels", note: "Only the town and your controls. Tap Show, or press U, to bring them back." },
-      { key: "stats", type: "choice", initial: "all", label: "Stats in the top bar", options: [["all", "All"], ["key", "Key only"], ["off", "Off"]], note: "Key only: cash, energy and health, plus fuel and car condition while driving." },
+    { title: "On Screen", items: [
+      { key: "clean", type: "toggle", initial: false, label: "Hide all panels", note: "Shows only the town and your controls. Tap Show or press U to bring the panels back." },
+      { key: "stats", type: "choice", initial: "all", label: "Stats in the top bar", options: [["all", "All"], ["key", "Essentials"], ["off", "Off"]], note: "Essentials are cash, energy, and health, plus fuel and car condition while driving." },
       { key: "clock", type: "toggle", initial: true, label: "Clock and weather" },
       { key: "map", type: "toggle", initial: true, label: "Map" },
       { key: "chat", type: "toggle", initial: true, label: "Chat" },
-      { key: "hints", type: "toggle", initial: true, label: "Action hints", note: "Messages such as “Tap E to enter”, and the mail route." },
+      { key: "hints", type: "toggle", initial: true, label: "Action hints", note: "Prompts such as “Press E to enter,” and your current job." },
       { key: "names", type: "toggle", initial: true, label: "Names over people" },
     ] },
-    { title: "Seeing your character", items: [
-      { key: "marker", type: "toggle", initial: true, label: "Ring around you", note: "Points the way you face, and shows through trees and at night." },
+    { title: "Your Character", items: [
+      { key: "marker", type: "toggle", initial: true, label: "Ring around you", note: "Points the way you face and stays visible at night and under trees." },
       { key: "zoom", type: "range", initial: 100, min: 80, max: 200, step: 10, label: "Zoom" },
     ] },
     { title: "Panels", items: [
       { key: "panelSize", type: "range", initial: 100, min: 70, max: 120, step: 5, label: "Panel size" },
-      { key: "panelOpacity", type: "range", initial: 100, min: 30, max: 100, step: 5, label: "Panel solidity", note: "Lower it to see the town through the panels." },
+      { key: "panelOpacity", type: "range", initial: 100, min: 30, max: 100, step: 5, label: "Panel opacity", note: "Lower it to see the town through the panels." },
     ] },
-    { title: "Touch controls", touch: true, items: [
-      { key: "controlSize", type: "range", initial: 100, min: 80, max: 140, step: 5, label: "Control size", note: "Limited to what fits across your screen." },
-      { key: "controlOpacity", type: "range", initial: 100, min: 30, max: 100, step: 5, label: "Control solidity" },
-      { key: "leftHanded", type: "toggle", initial: false, label: "Left-handed", note: "Stick on the right, buttons on the left." },
+    { title: "Touch Controls", touch: true, items: [
+      { key: "controlSize", type: "range", initial: 100, min: 80, max: 140, step: 5, label: "Control size", note: "Limited to what fits on your screen." },
+      { key: "controlOpacity", type: "range", initial: 100, min: 30, max: 100, step: 5, label: "Control opacity" },
+      { key: "leftHanded", type: "toggle", initial: false, label: "Left-handed", note: "Places the stick on the right and the buttons on the left." },
     ] },
     { title: "Sound", items: [
       { key: "sound", type: "toggle", initial: true, label: "Sound effects" },
@@ -108,8 +108,8 @@ window.TownSettings = (() => {
 
   function render(root, showTouch) {
     root.innerHTML = `${SECTIONS.filter((s) => showTouch || !s.touch).map((s) => `<div class="modal-section"><h4>${s.title}</h4>${s.items.map(row).join("")}</div>`).join("")}
-      <div class="set-foot"><button type="button" class="btn-sm" id="set-bench">Server statistics</button>
-      <button type="button" class="btn-sm warn" id="set-reset">Reset to defaults</button></div>`;
+      <div class="set-foot"><button type="button" class="btn-sm" id="set-bench">Server Statistics</button>
+      <button type="button" class="btn-sm warn" id="set-reset">Reset to Defaults</button></div>`;
     root.querySelectorAll("[data-set]").forEach((input) => {
       input.addEventListener("input", () => {
         const key = input.dataset.set;

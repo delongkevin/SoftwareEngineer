@@ -24,17 +24,17 @@ export interface World {
 /** Worlds share one coordinate space. Keep them over 2,000 apart so nobody sees across. */
 export const WORLDS: World[] = [
   {
-    id: "maplewood", name: "Maplewood", theme: "town", blurb: "Home. Your house, your job and the town you're helping to build.",
+    id: "maplewood", name: "Maplewood", theme: "town", blurb: "Your home, and the town you're helping to build.",
     x: 0, y: 0, w: 3200, h: 2200, grows: { needs: "lakeside_road", w: 4800 },
     arrive: { x: 265, y: 1236, angle: -1.57, car_x: 350, car_y: 1224, car_angle: 0 },
   },
   {
-    id: "sunset_beach", name: "Sunset Beach", theme: "beach", blurb: "Palm trees, a boardwalk and warm sand. Join the beach patrol or buy a loud shirt.",
+    id: "sunset_beach", name: "Sunset Beach", theme: "beach", blurb: "Palm trees, a boardwalk, and warm sand. Join the beach patrol or browse the surf shop.",
     x: 8000, y: 0, w: 2600, h: 1800,
     arrive: { x: 8320, y: 868, angle: 1.57, car_x: 8405, car_y: 873, car_angle: 0 },
   },
   {
-    id: "silver_ridge", name: "Silver Ridge", theme: "mountain", blurb: "A snowbound mining town under the peaks. Hard hauling, good money.",
+    id: "silver_ridge", name: "Silver Ridge", theme: "mountain", blurb: "A snowbound mining town under the peaks. The work is hard, but it pays well.",
     x: 14000, y: 0, w: 2400, h: 1800, needs: "rail_station",
     arrive: { x: 14320, y: 868, angle: 1.57, car_x: 14405, car_y: 873, car_angle: 0 },
   },
@@ -95,12 +95,12 @@ const AREA_DEFS: Area[] = [
       house("lindqvist_cottage", "Lindqvist Cottage", 3980, 160, "#e8c9a4", "#6a4a3c"),
       {
         id: "lakeside_inn", name: "Lakeside Inn", district: "Lakeside", x: 3420, y: 770, w: 340, h: 230, door: { x: 3590, y: 1020 },
-        color: "#d8c7a0", roof: "#4c6b62", trim: "#fff6e0", type: "inn", desc: "Clean sheets, a lake breeze and coffee at any hour.",
+        color: "#d8c7a0", roof: "#4c6b62", trim: "#fff6e0", type: "inn", desc: "Clean sheets, a lake breeze, and coffee at any hour.",
       },
       {
         id: "boathouse", name: "Lakeside Boathouse", district: "Lakeside", x: 3800, y: 1262, w: 270, h: 160, door: { x: 3935, y: 1244 },
         color: "#7fa3b5", roof: "#7a4b3f", trim: "#f7f1de", type: "boathouse", job_id: "fishing",
-        desc: "Rods, bait and a rowboat. The diner buys whatever you catch.",
+        desc: "Rods, bait, and a rowboat are provided. The diner buys whatever you catch.",
       },
     ],
     plants: [{ count: 34, x: 3240, y: 60, w: 1500, h: 2080 }],
@@ -121,11 +121,11 @@ const AREA_DEFS: Area[] = [
       },
       {
         id: "surf_shop", name: "Big Wave Surf Shop", district: "Boardwalk", x: 8900, y: 640, w: 300, h: 200, door: { x: 9050, y: 860 },
-        color: "#58c4bd", roof: "#e88a4a", trim: "#fff6e0", type: "clothing", desc: "Straw hats, loud shirts and surf wax.",
+        color: "#58c4bd", roof: "#e88a4a", trim: "#fff6e0", type: "clothing", desc: "Straw hats, bright shirts, and surf wax.",
       },
       {
         id: "seabreeze_motel", name: "Seabreeze Motel", district: "Boardwalk", x: 9280, y: 640, w: 340, h: 200, door: { x: 9450, y: 860 },
-        color: "#f4a7a0", roof: "#5c7f8f", trim: "#ffffff", type: "inn", desc: "Vacancy. Ice machine works most days.",
+        color: "#f4a7a0", roof: "#5c7f8f", trim: "#ffffff", type: "inn", desc: "Rooms available, steps from the beach.",
       },
       {
         id: "coconut_grill", name: "Coconut Grill", district: "Boardwalk", x: 9920, y: 640, w: 300, h: 200, door: { x: 10070, y: 860 },
@@ -133,7 +133,7 @@ const AREA_DEFS: Area[] = [
       },
       {
         id: "beach_patrol_hq", name: "Beach Patrol", district: "Boardwalk", x: 8980, y: 1082, w: 260, h: 150, door: { x: 9110, y: 1064 },
-        color: "#e05a47", roof: "#f2ead7", trim: "#ffffff", type: "route_job", job_id: "beach_patrol", desc: "Keep the swimmers safe. Whistle provided.",
+        color: "#e05a47", roof: "#f2ead7", trim: "#ffffff", type: "route_job", job_id: "beach_patrol", desc: "Help keep swimmers safe. A whistle is provided.",
       },
       house("shell_cottage", "Shell Cottage", 8300, 160, "#cfe8ef", "#d98a6a"),
       house("palmer_bungalow", "Palmer Bungalow", 9100, 160, "#f6dfa4", "#5a8f86"),
@@ -159,15 +159,15 @@ const AREA_DEFS: Area[] = [
       },
       {
         id: "timberline_lodge", name: "Timberline Lodge", district: "Miner's Way", x: 14540, y: 640, w: 340, h: 200, door: { x: 14710, y: 860 },
-        color: "#9a6b43", roof: "#4a3a30", trim: "#f0d9a8", type: "inn", desc: "A log fire, thick blankets and hot cocoa.",
+        color: "#9a6b43", roof: "#4a3a30", trim: "#f0d9a8", type: "inn", desc: "A log fire, thick blankets, and hot cocoa.",
       },
       {
         id: "silver_mine", name: "Silver Ridge Mine", district: "Miner's Way", x: 15230, y: 620, w: 400, h: 220, door: { x: 15430, y: 860 },
-        color: "#7d6a5a", roof: "#474d57", trim: "#d9a24c", type: "route_job", job_id: "ore_hauler", desc: "Ore out, supplies in. Mind the ice.",
+        color: "#7d6a5a", roof: "#474d57", trim: "#d9a24c", type: "route_job", job_id: "ore_hauler", desc: "Drivers haul ore out and supplies in. Watch for ice.",
       },
       {
         id: "summit_outfitters", name: "Summit Outfitters", district: "Miner's Way", x: 15720, y: 640, w: 300, h: 200, door: { x: 15870, y: 860 },
-        color: "#5e7f6a", roof: "#7a4b3f", trim: "#f4ead6", type: "clothing", desc: "Parkas, wool and sturdy hats.",
+        color: "#5e7f6a", roof: "#7a4b3f", trim: "#f4ead6", type: "clothing", desc: "Parkas, wool, and sturdy hats.",
       },
       house("birch_cabin", "Birch Cabin", 14300, 1582, "#b58a5c", "#5a4a40", false),
       house("foreman_cabin", "Foreman's Cabin", 15400, 1582, "#8c5a44", "#3f4a52", false),

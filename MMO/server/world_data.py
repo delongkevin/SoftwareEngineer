@@ -2,7 +2,7 @@
 
 WORLD_WIDTH = 3200
 WORLD_HEIGHT = 2200
-CELL_SIZE = 400  # Spatial hash grid cell size for MMO Area-of-Interest (AOI) culling
+CELL_SIZE = 400  # Spatial hash grid cell size for Area-of-Interest (AOI) culling
 AOI_RADIUS = 950  # Viewport + margin culling radius in world pixels
 
 # Major 1950s Maplewood road network (rects in world coordinates)

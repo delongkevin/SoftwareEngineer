@@ -81,7 +81,7 @@ export function defaultProfile(name: string): Profile {
     house_tier: 0,
     furniture: [],
     bills_due: { mortgage: 12, utilities: 4, groceries: 6, claims: 0 },
-    ledger: [{ day: 1, label: "Starting Savings (1955)", amount: 85 }],
+    ledger: [{ day: 1, label: "Starting Savings", amount: 85 }],
     jobs_done_today: [],
     total_shifts: 0,
     romance: Object.fromEntries(PARTNERS.map((p) => [p.id, 10])),
@@ -157,7 +157,7 @@ export async function authenticate(name: string, pin: string): Promise<AuthResul
   let row = await find();
   if (!row) {
     if (pin && pin.length < 4) {
-      return { ok: false, error: "PIN must be at least 4 characters (or leave blank for open play)." };
+      return { ok: false, error: "Your PIN must be at least 4 characters. You can also leave it blank." };
     }
     const created = await db
       .insert(players)
@@ -174,19 +174,19 @@ export async function authenticate(name: string, pin: string): Promise<AuthResul
 
   if (row?.passHash) {
     if (!pin) {
-      return { ok: false, error: "This citizen name is PIN-protected. Enter your PIN to sign in." };
+      return { ok: false, error: "This name is protected by a PIN. Enter the PIN to sign in, or choose another name." };
     }
     if (!(await verifyPin(pin, row.passHash))) {
-      return { ok: false, error: "Incorrect PIN for this citizen name.", badPin: true };
+      return { ok: false, error: "That PIN is incorrect for this name.", badPin: true };
     }
   } else if (pin) {
-    if (pin.length < 4) return { ok: false, error: "PIN must be at least 4 characters." };
+    if (pin.length < 4) return { ok: false, error: "Your PIN must be at least 4 characters." };
     const claimed = await db
       .update(players)
       .set({ passHash: await hashPin(pin) })
       .where(and(eq(players.name, name), eq(players.passHash, "")))
       .returning({ name: players.name });
-    if (!claimed.length) return { ok: false, error: "Incorrect PIN for this citizen name." };
+    if (!claimed.length) return { ok: false, error: "That PIN is incorrect for this name." };
   }
   return { ok: true };
 }

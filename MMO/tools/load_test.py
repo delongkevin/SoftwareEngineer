@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Maplewood 1955 — Multi-Socket WebSocket MMO Load & Latency Benchmark
+Maplewood 1955 — Multi-Socket WebSocket Load & Latency Benchmark
 Pure Python 3 stdlib (asyncio + RFC 6455 masked client frames).
 
 Spawns N real concurrent WebSocket players driving around 1950s Maplewood,
@@ -230,7 +230,7 @@ def percentile(sorted_vals: list[float], pct: float) -> float:
 
 
 async def run_benchmark(host: str, port: int, bots: int, duration: float, admin_key: str = ""):
-    print(f"Maplewood 1955 MMO Load Test -> ws://{host}:{port}/ws")
+    print(f"Maplewood 1955 Load Test -> ws://{host}:{port}/ws")
     print(f"Spawning {bots} real WebSocket player clients for {duration:.1f}s...\n")
 
     stats = {
@@ -276,7 +276,7 @@ async def run_benchmark(host: str, port: int, bots: int, duration: float, admin_
     )
 
     print("=" * 62)
-    print(" MAPLEWOOD 1955 — MMO BENCHMARK RESULTS")
+    print(" MAPLEWOOD 1955 — LOAD TEST RESULTS")
     print("=" * 62)
     print(f" Connected WS Clients : {stats['connected']} / {bots}  (fail: {stats['connect_fail']}, err: {stats['errors']})")
     print(f" Duration             : {elapsed:.2f} s")
@@ -305,7 +305,7 @@ async def run_benchmark(host: str, port: int, bots: int, duration: float, admin_
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Maplewood 1955 WebSocket MMO Load Benchmark")
+    parser = argparse.ArgumentParser(description="Maplewood 1955 WebSocket Load Benchmark")
     parser.add_argument("--host", default="127.0.0.1", help="Server host (default: 127.0.0.1)")
     parser.add_argument("--port", type=int, default=8889, help="Server port; 443 uses TLS (default: 8889)")
     parser.add_argument("--bots", type=int, default=50, help="Concurrent WebSocket players (default: 50)")

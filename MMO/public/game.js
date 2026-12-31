@@ -1,4 +1,4 @@
-/* Maplewood 1955 — Open-World 1950s Life Simulator MMO Benchmark Client */
+/* Maplewood 1955 — Open-World 1950s Life Simulator Client */
 (() => {
   // Safari before 16 and Firefox before 112 have no roundRect.
   if (!CanvasRenderingContext2D.prototype.roundRect) {
@@ -93,7 +93,7 @@
   };
   const cam = { x: 800, y: 405 };
 
-  // Benchmark client telemetry
+  // Server statistics
   let benchStats = { tick_ms: 0, avg_tick_ms: 0, players: 1, bots: 0, total_ents: 1, visible_ents: 1, cull_pct: 0, bw_kbps: 0, aoi: true };
   let tickHistory = [];
   let rttPingMs = 0;
@@ -128,7 +128,7 @@
   window.addEventListener("resize", resize);
   TownSettings.onChange(() => {
     RetroAudio.setMuted(!settings.sound);
-    document.getElementById("btn-mute").textContent = settings.sound ? "SFX: ON" : "SFX: OFF";
+    document.getElementById("btn-mute").textContent = settings.sound ? "Sound: On" : "Sound: Off";
     if (settings.clean) benchPanel.classList.add("hidden");
     resize();
   });
@@ -140,6 +140,7 @@
     el.className = "toast";
     el.textContent = msg;
     toastBox.appendChild(el);
+    while (toastBox.children.length > 3) toastBox.firstChild.remove();
     setTimeout(() => el.remove(), 3800);
   }
 
@@ -254,13 +255,13 @@
     const wasConnecting = joinBtn.disabled;
     resetJoinButton();
     if (!profile) {
-      if (wasConnecting) showLoginError("Could not reach the Maplewood server. Please try again.");
+      if (wasConnecting) showLoginError("We couldn't reach Maplewood. Please try again.");
     } else if (code === CLOSE_REPLACED) {
-      returnToLogin("You signed in as this citizen in another tab or device. Enter again to play here.");
+      returnToLogin("You signed in as this citizen in another tab or on another device. Select Enter Maplewood to play here instead.");
     } else if (document.hidden) {
       paused = true;
     } else if (reconnectAttempts >= MAX_RECONNECTS) {
-      returnToLogin(lastServerError || "Lost the connection to Maplewood. Enter again to keep playing.");
+      returnToLogin(lastServerError || "The connection to Maplewood was lost. Select Enter Maplewood to keep playing.");
     } else {
       connectionBanner.classList.remove("hidden");
       const delay = reconnectAttempts === 0 ? 250 : Math.min(8000, 1000 * 2 ** (reconnectAttempts - 1));
@@ -306,7 +307,7 @@
 
   function handleServerMessage(msg) {
     if (msg.type === "auth_error") {
-      lastServerError = msg.message || "Unable to join Maplewood.";
+      lastServerError = msg.message || "You couldn't join Maplewood. Please try again.";
       if (profile) {
         ws.close(); // A reconnect was refused: handleClose retries, then gives up.
         return;
@@ -356,7 +357,7 @@
       updateHUD();
       layoutHUD();
       toast(isReconnect
-        ? `Back in ${world.place.name}!`
+        ? `Reconnected. Welcome back to ${world.place.name}.`
         : `Welcome to ${world.place.name} 1955, ${profile.name}! ${usesTouch ? "Tap" : "Press"} F near your car to drive.`);
     } else if (msg.type === "profile") {
       profile = msg.profile;
@@ -366,7 +367,7 @@
       if (msg.toast) {
         toast(msg.toast);
         if (msg.toast.includes("Earned") || msg.toast.includes("Paid")) RetroAudio.cash();
-        else if (msg.toast.includes("Romance") || msg.toast.includes("YES")) RetroAudio.romance();
+        else if (msg.toast.includes("Romance") || msg.toast.includes("said yes")) RetroAudio.romance();
       }
       if (activeModal) renderModalContent(activeModal);
     } else if (msg.type === "crash") {
@@ -444,10 +445,10 @@
     const fuelPct = Math.round((profile.fuel / car.fuel_cap) * 100);
     document.getElementById("stat-fuel").textContent = `${fuelPct}%`;
     setGauge("health", profile.health, `${Math.round(profile.health)}`);
-    setGauge("car", 100 - carDamage(), carDamage() >= 100 ? "WRECKED" : `${100 - carDamage()}%`);
+    setGauge("car", 100 - carDamage(), carDamage() >= 100 ? "Wrecked" : `${100 - carDamage()}%`);
     const pObj = profile.partner_id ? atlas.partners.find((p) => p.id === profile.partner_id) : null;
     document.getElementById("stat-partner").textContent = pObj ? `${pObj.name.split(" ")[0]} (${profile.partner_status})` : "Single";
-    document.getElementById("hud-mode-badge").textContent = local.inCar ? `DRIVING: ${car.name.split(" ").slice(0, 2).join(" ")}` : "ON FOOT";
+    document.getElementById("hud-mode-badge").textContent = local.inCar ? "DRIVING" : "ON FOOT";
     hudTop.classList.toggle("driving", local.inCar);
     layoutHUD(); // Some stats come and go, which can change the height
 
@@ -455,7 +456,7 @@
     if (profile.active_delivery) {
       const ad = profile.active_delivery;
       const stop = ad.stops[ad.done];
-      questBanner.textContent = `${routeOf(ad).title.toUpperCase()} (${ad.done}/${ad.stops.length}): ${capital(verbNow(ad))} ${stop.name}, then press E`;
+      questBanner.textContent = `${routeOf(ad).title} (${ad.done} of ${ad.stops.length}): ${capital(verbNow(ad))} ${stop.name}, then ${usesTouch ? "tap" : "press"} E`;
       questBanner.classList.remove("hidden");
     } else {
       questBanner.classList.add("hidden");
@@ -475,14 +476,14 @@
   }
 
   function showCrash(r) {
-    const verdict = { you: r.other === "the town" ? "You damaged town property" : "You are at fault", them: `${r.other} is at fault`, none: "No one else involved" }[r.fault];
+    const verdict = { you: r.other === "the town" ? "You damaged town property" : "You are at fault", them: `${r.other} is at fault`, none: "No one else was involved" }[r.fault];
     const rows = [];
     if (r.damage) rows.push(["Damage to your car", `${r.damage}%`, "amt-neg"]);
-    if (r.injury) rows.push(["Injury", `-${r.injury} health`, "amt-neg"]);
+    if (r.injury) rows.push(["Injury", `−${r.injury} health`, "amt-neg"]);
     if (r.claim) rows.push(["Claim added to your bills", usd(r.claim), "amt-neg"]);
     if (r.payout) rows.push([`Paid to you by ${r.other}`, `+${usd(r.payout)}`, "amt-pos"]);
-    const next = carDamage() >= 100 ? "Your car won't run. Call a tow truck from beside it."
-      : r.damage ? "Get repairs at Rocket Motors on Main Street." : "";
+    const next = carDamage() >= 100 ? "Your car won't run. Stand beside it to call a tow truck."
+      : r.damage ? "Visit Rocket Motors on Main Street for repairs." : "";
     crashCard.className = `fault-${r.fault}`;
     crashCard.innerHTML = `
       <div class="crash-head"><span>ACCIDENT REPORT</span><b>${escapeHtml(verdict)}</b></div>
@@ -504,7 +505,7 @@
     document.getElementById("death-cause").textContent = r.reason;
     const saved = profile.saved || { day: profile.day, cash: profile.cash };
     document.getElementById("death-save").textContent =
-      `Back to your last save: Day ${saved.day}, ${usd(saved.cash)} cash. Anything after that is gone.`;
+      `You'll return to your last save: Day ${saved.day} with ${usd(saved.cash)} in cash. Progress since then is lost.`;
     deathOverlay.classList.remove("hidden");
     document.getElementById("btn-respawn").focus();
   }
@@ -515,16 +516,16 @@
   }
 
   function updateBenchUI() {
-    document.getElementById("bench-pill-ms").textContent = `${benchStats.tick_ms.toFixed(1)}ms`;
+    document.getElementById("bench-pill-ms").textContent = `${benchStats.tick_ms.toFixed(1)} ms`;
     document.getElementById("b-tick").textContent = `${benchStats.tick_ms.toFixed(2)} ms`;
     document.getElementById("b-avg-tick").textContent = `${benchStats.avg_tick_ms.toFixed(2)} ms`;
     document.getElementById("b-fps").textContent = `${clientFps}`;
     document.getElementById("b-ping").textContent = `${rttPingMs} ms`;
-    document.getElementById("b-total").textContent = `${benchStats.total_ents} (${benchStats.players}P/${benchStats.bots}B)`;
+    document.getElementById("b-total").textContent = `${benchStats.total_ents} (${benchStats.players} online)`;
     document.getElementById("b-vis").textContent = `${benchStats.visible_ents}`;
     document.getElementById("b-cull").textContent = `${benchStats.cull_pct.toFixed(1)}%`;
     document.getElementById("b-bw").textContent = `${benchStats.bw_kbps.toFixed(1)} KB/s`;
-    document.getElementById("btn-aoi").textContent = `AOI: ${benchStats.aoi ? "ON" : "OFF"}`;
+    document.getElementById("btn-aoi").textContent = `Nearby Only: ${benchStats.aoi ? "On" : "Off"}`;
 
     // Draw sparkline
     const w = sparkCanvas.width, h = sparkCanvas.height;
@@ -596,40 +597,40 @@
     const partnerObj = profile.partner_id ? world.partners.find((p) => p.id === profile.partner_id) : null;
     modalBody.innerHTML = `
       <p style="font-size:13px;color:#43505e;margin-bottom:8px;">
-        Current Residence: <b>${ht.name}</b> • Day ${profile.day} •
-        ${partnerObj ? `Living with <b>${partnerObj.name}</b> (35% mortgage split active!)` : "Living solo — visit Starlight Diner or Park to meet a partner!"}
+        Residence: <b>${ht.name}</b> • Day ${profile.day} •
+        ${partnerObj ? `Living with <b>${partnerObj.name}</b> (pays 35% of the mortgage)` : "Living alone. Visit the diner, the park, or the cinema to meet someone."}
       </p>
       <div class="modal-section">
-        <h4>Daily Household Bills &amp; Rest</h4>
-        <div class="row-between"><span>Mortgage / Rent</span><span class="amt-neg">$${profile.bills_due.mortgage.toFixed(2)}</span></div>
-        <div class="row-between"><span>Electricity &amp; Water</span><span class="amt-neg">$${profile.bills_due.utilities.toFixed(2)}</span></div>
-        <div class="row-between"><span>Groceries &amp; Milk Delivery</span><span class="amt-neg">$${profile.bills_due.groceries.toFixed(2)}</span></div>
-        ${profile.bills_due.claims ? `<div class="row-between"><span>Accident Claims</span><span class="amt-neg">${usd(profile.bills_due.claims)}</span></div>` : ""}
+        <h4>Household Bills and Rest</h4>
+        <div class="row-between"><span>Mortgage</span><span class="amt-neg">$${profile.bills_due.mortgage.toFixed(2)}</span></div>
+        <div class="row-between"><span>Electricity and water</span><span class="amt-neg">$${profile.bills_due.utilities.toFixed(2)}</span></div>
+        <div class="row-between"><span>Groceries and milk delivery</span><span class="amt-neg">$${profile.bills_due.groceries.toFixed(2)}</span></div>
+        ${profile.bills_due.claims ? `<div class="row-between"><span>Accident claims</span><span class="amt-neg">${usd(profile.bills_due.claims)}</span></div>` : ""}
         <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
           <button class="btn-primary teal" id="m-pay-bills">Pay All Bills ($${due.toFixed(2)})</button>
-          <button class="btn-primary gold" id="m-sleep">Sleep Until Tomorrow (+Full Energy &amp; Health)</button>
+          <button class="btn-primary gold" id="m-sleep" title="Restores all energy and health, and saves the game">Sleep Until Morning</button>
         </div>
       </div>
       <div class="modal-section">
         <h4>Save Point</h4>
         <div class="row-between">
-          <span>Last save: <b>Day ${profile.saved.day}, ${usd(profile.saved.cash)} cash</b>. If you die, you restart from here.</span>
+          <span>Last save: <b>Day ${profile.saved.day}, ${usd(profile.saved.cash)} in cash</b>. If you die, you return here. Sleeping restores your energy and health, and also saves.</span>
           <button class="btn-primary teal" id="m-save">Save Now</button>
         </div>
       </div>
       <div class="modal-section">
-        <h4>Mirror &amp; Wardrobe</h4>
-        <div class="row-between"><span>Skin, hair and clothes. Restyling is free.</span><button class="btn-primary teal" id="m-look">Change Your Look</button></div>
+        <h4>Mirror and Wardrobe</h4>
+        <div class="row-between"><span>Change your skin, hair, and clothes for free.</span><button class="btn-primary teal" id="m-look">Change Your Look</button></div>
       </div>
       <div class="modal-section">
-        <h4>1955 Mid-Century Home Furnishings</h4>
+        <h4>Home Furnishings</h4>
         <div class="card-grid">
           ${world.furniture.map((f) => {
             const owned = profile.furniture.includes(f.id);
             return `<div class="item-tile">
               <div><b>${f.name}</b><p>${f.desc}</p></div>
               <button class="btn-sm ${owned ? "" : "accent"}" data-buy-furn="${f.id}" ${owned ? "disabled" : ""}>
-                ${owned ? "Installed ✓" : `Buy ($${f.price})`}
+                ${owned ? "Owned ✓" : `Buy ($${f.price})`}
               </button>
             </div>`;
           }).join("")}
@@ -650,31 +651,32 @@
     const rom = profile.romance.betty || 10;
     modalBody.innerHTML = `
       <div class="modal-section">
-        <h4>Daily Job — Starlight Short-Order Line Cook ($18 + Tips)</h4>
+        <h4>Daily Job: Short-Order Cook ($18 + Tips)</h4>
         <p style="font-size:12.5px;color:#43505e;margin-bottom:10px;">
-          Match 6 incoming 1955 diner tickets fast to earn top tips! Costs 25 Energy.
+          Serve the right dish for each of 6 tickets. Better accuracy earns bigger tips. A shift uses 25 energy.
         </p>
         ${wageNote("diner")}
         <div id="diner-game-area">
-          <button class="btn-primary" id="btn-start-diner-job">Clock In for Diner Shift</button>
+          <button class="btn-primary" id="btn-start-diner-job" ${profile.energy < 15 ? "disabled" : ""}>Start Diner Shift</button>
+          ${tiredNote()}
         </div>
       </div>
       <div class="modal-section">
         <h4>Blue Plate Special ($3)</h4>
         <div class="row-between">
-          <span>Meatloaf, mash and a rest: +30 health. You have <b>${Math.round(profile.health)}/100</b>.</span>
+          <span>Meatloaf and mashed potatoes restore 30 health. You have <b>${Math.round(profile.health)} of 100</b>.</span>
           <button class="btn-sm accent" id="btn-meal" ${profile.health >= 100 ? "disabled" : ""}>Order</button>
         </div>
       </div>
       <div class="modal-section">
-        <h4>Social — Meet ${betty.name} (${betty.role})</h4>
+        <h4>Meet ${betty.name}, ${betty.role}</h4>
         <p style="font-size:12px;color:#43505e;margin-bottom:8px;">${betty.bio}</p>
         <div class="romance-bar"><div style="width:${rom}%"></div></div>
         <div style="font-size:11px;font-weight:800;margin:4px 0 10px;">Romance: ${rom}%</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn-sm" data-soc="chat">Chat (-5 Energy)</button>
+          <button class="btn-sm" data-soc="chat">Chat (5 Energy)</button>
           <button class="btn-sm accent" data-soc="milkshake">Share Milkshakes ($3.50)</button>
-          <button class="btn-sm warn" data-soc="propose">Ask to Be Partners (75%+)</button>
+          <button class="btn-sm warn" data-soc="propose">Propose (75% Romance)</button>
         </div>
       </div>
     `;
@@ -701,8 +703,8 @@
     function renderStep() {
       area.innerHTML = `
         <div class="minigame-stage">
-          <div style="font-size:12px;opacity:.8">ORDER ${step + 1} OF ${totalOrders} • ACCURACY: ${hits}/${step}</div>
-          <div class="order-ticket">SERVE: ${current.label.toUpperCase()}!</div>
+          <div style="font-size:12px;opacity:.8">Order ${step + 1} of ${totalOrders} • ${hits} correct</div>
+          <div class="order-ticket">Serve: ${current.label}</div>
           <div class="food-buttons">
             ${menu.map((m) => `<button class="food-btn" data-food="${m.id}">${m.label}</button>`).join("")}
           </div>
@@ -729,13 +731,14 @@
   function renderFactoryModal() {
     modalBody.innerHTML = `
       <div class="modal-section">
-        <h4>Daily Job — Apex Radio &amp; Auto Assembly Line ($32 + Bonus)</h4>
+        <h4>Daily Job: Assembly Line ($32 + Bonus)</h4>
         <p style="font-size:12.5px;color:#43505e;margin-bottom:10px;">
-          Press <b>RIVET NOW</b> when each chrome bumper glides through the green inspection zone! 6 parts per shift (25 Energy).
+          Select <b>Rivet</b> as each chrome bumper passes through the green zone. A shift has 6 parts and uses 25 energy.
         </p>
         ${wageNote("factory")}
         <div id="factory-game-area">
-          <button class="btn-primary" id="btn-start-factory-job">Clock In on Assembly Line</button>
+          <button class="btn-primary" id="btn-start-factory-job" ${profile.energy < 15 ? "disabled" : ""}>Start Factory Shift</button>
+          ${tiredNote()}
         </div>
       </div>
     `;
@@ -750,12 +753,12 @@
 
     area.innerHTML = `
       <div class="minigame-stage">
-        <div id="fac-hud" style="font-size:12px;opacity:.85">PART 1 OF ${totalParts} • RIVETS: 0</div>
+        <div id="fac-hud" style="font-size:12px;opacity:.85">Part 1 of ${totalParts} • 0 riveted</div>
         <div class="conveyor-track">
           <div class="conveyor-zone"></div>
           <div class="conveyor-part" id="fac-part"></div>
         </div>
-        <button class="btn-primary teal" id="fac-rivet-btn">RIVET NOW! (Click)</button>
+        <button class="btn-primary teal" id="fac-rivet-btn">Rivet</button>
       </div>
     `;
     const partEl = document.getElementById("fac-part");
@@ -772,7 +775,7 @@
         sendAction("complete_job", { job_id: "factory_line", score });
         return;
       }
-      hudEl.textContent = `PART ${partIdx + 1} OF ${totalParts} • RIVETS: ${hits}`;
+      hudEl.textContent = `Part ${partIdx + 1} of ${totalParts} • ${hits} riveted`;
     }
 
     document.getElementById("fac-rivet-btn").onclick = () => {
@@ -802,17 +805,20 @@
   const routeOf = (delivery) => world.routes[delivery.job || "mail_driver"] || world.routes.mail_driver;
   const verbNow = (delivery) => { const { verbs } = routeOf(delivery); return verbs[delivery.done % verbs.length]; };
 
+  // The server turns away anyone below 15 energy, so say so before the shift.
+  const tiredNote = () => (profile.energy < 15 ? `<p class="town-note">You're too tired for a shift. Get some rest first.</p>` : "");
+
   function routeCard(jobId) {
     const route = world.routes[jobId], active = profile.active_delivery;
     const mine = active && (active.job || "mail_driver") === jobId;
     let body = `<button class="btn-primary teal" data-start-route="${jobId}" ${profile.energy < 15 ? "disabled" : ""}>Start ${escapeHtml(route.title)}</button>
-      ${profile.energy < 15 ? `<p class="town-note">You're too tired for a shift. Rest first.</p>` : ""}`;
+      ${tiredNote()}`;
     if (active) {
-      body = `<div class="row-between"><span>${mine ? "Under way" : `You're still on another job: ${escapeHtml(routeOf(active).title)}`} (${active.done}/${active.stops.length}). Next: <b>${escapeHtml(active.stops[active.done].name)}</b></span>
-        <button class="btn-sm warn" data-cancel-route>Hand It Back</button></div>`;
+      body = `<div class="row-between"><span>${mine ? "In progress" : `You're already on another job: ${escapeHtml(routeOf(active).title)}`} (${active.done} of ${active.stops.length} done). Next stop: <b>${escapeHtml(active.stops[active.done].name)}</b></span>
+        <button class="btn-sm warn" data-cancel-route>Cancel Job</button></div>`;
     }
     return `<div class="modal-section"><h4>Daily Job: ${escapeHtml(route.title)} ($${route.reward})</h4>
-      <p class="town-note">${escapeHtml(route.pitch)} ${route.count} stops, ${route.energy} energy.</p>${body}</div>`;
+      <p class="town-note">${escapeHtml(route.pitch)} The job has ${route.count} stops and uses ${route.energy} energy.</p>${body}</div>`;
   }
 
   function wireRoutes() {
@@ -836,11 +842,11 @@
       <div class="modal-section"><h4>Departures</h4>
         ${world.worlds.filter((w) => w.id !== world.place.id).map((w) => {
           const fare = w.id === world.worlds[0].id ? 0 : world.ticket;
-          return `<div class="row-between"><span><b>${escapeHtml(w.name)}</b><br>${escapeHtml(w.blurb)}${open(w) ? "" : `<br><b>Opens when the town finishes the ${escapeHtml(project(w).name)}.</b>`}</span>
-            <button class="btn-primary ${open(w) ? "teal" : ""}" data-travel="${w.id}" ${open(w) && profile.cash >= fare ? "" : "disabled"}>${open(w) ? `Go (${fare ? usd(fare) : "free"})` : "Not open yet"}</button></div>`;
+          return `<div class="row-between"><span><b>${escapeHtml(w.name)}</b><br>${escapeHtml(w.blurb)}${open(w) ? "" : `<br><b>Opens when the town finishes ${escapeHtml(`the ${project(w).name}`)}.</b>`}</span>
+            <button class="btn-primary ${open(w) ? "teal" : ""}" data-travel="${w.id}" ${open(w) && profile.cash >= fare ? "" : "disabled"}>${open(w) ? `Travel (${fare ? usd(fare) : "Free"})` : "Not Open Yet"}</button></div>`;
         }).join("")}
-        <p class="town-note">Your car comes along, and the way home is always free.</p>
-        ${growing.map((w) => `<p class="town-note">${escapeHtml(w.name)} itself is growing: the ${escapeHtml(atlas.lots.find((l) => l.id === w.grows.needs).name)} will open a new district.</p>`).join("")}
+        <p class="town-note">Your car travels with you, and the trip home is always free.</p>
+        ${growing.map((w) => `<p class="town-note">${escapeHtml(w.name)} is growing too: ${escapeHtml(`the ${atlas.lots.find((l) => l.id === w.grows.needs).name}`)} will open a new district.</p>`).join("")}
       </div>
       ${b.job_id ? routeCard(b.job_id) : ""}`;
     modalBody.querySelectorAll("[data-travel]").forEach((btn) => {
@@ -858,7 +864,7 @@
     modalBody.innerHTML = `
       <p class="town-lead">${escapeHtml(b.desc)}</p>
       <div class="modal-section"><h4>Take a Room for the Afternoon ($5)</h4>
-        <div class="row-between"><span>+50 energy and +20 health. You have ${Math.round(profile.energy)} energy and ${Math.round(profile.health)} health.<br>Only your own bed starts a new day and saves the game.</span>
+        <div class="row-between"><span>A nap restores 50 energy and 20 health. You have ${Math.round(profile.energy)} energy and ${Math.round(profile.health)} health.<br>Only sleeping at home starts a new day and saves the game.</span>
         <button class="btn-primary teal" id="m-inn">Rest</button></div></div>`;
     document.getElementById("m-inn").onclick = () => { sendMove(); sendAction("rest_inn"); };
   }
@@ -867,7 +873,7 @@
     modalBody.innerHTML = `
       <p class="town-lead">${escapeHtml(b.desc)}</p>
       <div class="modal-section"><h4>Catch of the Day ($3)</h4>
-        <div class="row-between"><span>+30 health. You have <b>${Math.round(profile.health)}/100</b>.</span>
+        <div class="row-between"><span>Grilled fish restores 30 health. You have <b>${Math.round(profile.health)} of 100</b>.</span>
         <button class="btn-primary teal" id="m-grill" ${profile.health >= 100 ? "disabled" : ""}>Order</button></div></div>`;
     document.getElementById("m-grill").onclick = () => sendAction("eat_meal");
   }
@@ -875,9 +881,9 @@
   function renderBoathouseModal(b) {
     modalBody.innerHTML = `
       <p class="town-lead">${escapeHtml(b.desc)}</p>
-      <div class="modal-section"><h4>Daily Job: Fishing the Lake ($24 + Bonus)</h4>
-        <p class="town-note">Watch the bobber and reel in the moment a fish bites. Too early scares it off. 5 casts, 25 energy.</p>
-        <div id="fish-area"><button class="btn-primary teal" id="btn-fish" ${profile.energy < 15 ? "disabled" : ""}>Take the Rowboat Out</button></div></div>`;
+      <div class="modal-section"><h4>Daily Job: Lake Fishing ($24 + Bonus)</h4>
+        <p class="town-note">Watch the line and reel in the moment a fish bites. Reel too early and it gets away. A trip has 5 casts and uses 25 energy.</p>
+        <div id="fish-area"><button class="btn-primary teal" id="btn-fish" ${profile.energy < 15 ? "disabled" : ""}>Start Fishing</button>${tiredNote()}</div></div>`;
     document.getElementById("btn-fish").onclick = startFishing;
   }
 
@@ -885,15 +891,15 @@
     const area = document.getElementById("fish-area"), casts = 5, BITE_MS = 900;
     let cast = 0, caught = 0, biting = false, timer = null;
     area.innerHTML = `<div class="minigame-stage"><div id="fish-hud" style="font-size:12px;opacity:.8"></div>
-      <div class="order-ticket" id="fish-state" role="status"></div><button class="btn-primary teal" id="fish-reel">REEL IN!</button></div>`;
+      <div class="order-ticket" id="fish-state" role="status"></div><button class="btn-primary teal" id="fish-reel">Reel In</button></div>`;
     const hud = document.getElementById("fish-hud"), state = document.getElementById("fish-state");
     function next() {
       biting = false;
-      hud.textContent = `CAST ${cast + 1} OF ${casts} • CAUGHT: ${caught}`;
-      state.textContent = "Waiting for a bite...";
+      hud.textContent = `Cast ${cast + 1} of ${casts} • ${caught} caught`;
+      state.textContent = "Waiting for a bite…";
       timer = setTimeout(() => {
         biting = true;
-        state.textContent = "A BITE!";
+        state.textContent = "A bite!";
         timer = setTimeout(() => land(false), BITE_MS);
       }, 900 + Math.random() * 2200);
     }
@@ -961,11 +967,11 @@
           <div class="look-row"><span>Style</span><div class="swatches">${looks.styles.map((s, i) => `<button class="btn-sm ${look.style === i ? "accent" : ""}" data-look="style" data-value="${i}" aria-pressed="${look.style === i}">${s}</button>`).join("")}</div></div>
           ${swatches("shirt", looks.shirts, profile.avatar_color, "Shirt")}
           ${swatches("pants", looks.pants, look.pants, "Pants")}
-          ${worn("top", "Jacket or top")}
+          ${worn("top", "Top")}
           ${worn("hat", "Hat")}
         </div>
       </div>
-      <p class="town-note">Everyone in town sees your look. More hats and jackets are sold at ${[...new Set(looks.garments.map((g) => g.shop))].filter((id) => id !== b.id).map((id) => escapeHtml(atlas.buildings.find((o) => o.id === id).name)).join(", ")}.</p>`;
+      <p class="town-note">Everyone in town can see your look. More hats and jackets are sold at ${[...new Set(looks.garments.map((g) => g.shop))].filter((id) => id !== b.id).map((id) => escapeHtml(atlas.buildings.find((o) => o.id === id).name)).join(" and ").replace(/ and (?=.* and )/g, ", ").replace(/(, .*) and /, "$1, and ")}.</p>`;
     drawLook(document.getElementById("look-preview"), look);
     modalBody.querySelectorAll("[data-preview]").forEach((el) => {
       const g = looks.garments.find((item) => item.id === el.dataset.preview);
@@ -994,23 +1000,23 @@
     const due = billsDue();
     modalBody.innerHTML = `
       <div class="modal-section">
-        <h4>Realty &amp; Home Upgrades</h4>
+        <h4>Home Upgrades</h4>
         <p style="font-size:13px;margin-bottom:10px;">
-          Current Home: <b>${curTier.name}</b> ($${curTier.daily_mortgage}/day mortgage, ${curTier.max_energy} max energy)
+          Current home: <b>${curTier.name}</b> ($${curTier.daily_mortgage} daily mortgage, ${curTier.max_energy} maximum energy)
         </p>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <button class="btn-primary teal" id="bank-pay-bills">Pay Bills Due ($${due.toFixed(2)})</button>
+          <button class="btn-primary teal" id="bank-pay-bills">Pay All Bills ($${due.toFixed(2)})</button>
           ${nextTier
             ? `<button class="btn-primary gold" id="bank-upgrade-house">Upgrade to ${nextTier.name} ($${nextTier.cost})</button>`
-            : `<span style="font-weight:800;color:#1f7a4c;">Top Tier Estate Owned ✓</span>`}
+            : `<span style="font-weight:800;color:#1f7a4c;">You own the finest home in town ✓</span>`}
         </div>
       </div>
       <div class="modal-section">
-        <h4>1955 Personal Ledger (Recent Income &amp; Expenses)</h4>
+        <h4>Recent Income and Expenses</h4>
         ${(profile.ledger || []).slice(0, 12).map((row) => `
           <div class="row-between">
-            <span>Day ${row.day} — ${escapeHtml(row.label)}</span>
-            <span class="${row.amount >= 0 ? "amt-pos" : "amt-neg"}">${row.amount >= 0 ? "+" : "-"}$${Math.abs(row.amount).toFixed(2)}</span>
+            <span>Day ${row.day}: ${escapeHtml(row.label)}</span>
+            <span class="${row.amount >= 0 ? "amt-pos" : "amt-neg"}">${row.amount >= 0 ? "+" : "−"}$${Math.abs(row.amount).toFixed(2)}</span>
           </div>
         `).join("")}
       </div>
@@ -1028,14 +1034,14 @@
     let action = `<b class="amt-pos">No damage</b>`;
     if (damage && !here) {
       action = damage >= 100
-        ? `<button class="btn-primary gold" id="btn-tow">Send Tow Truck (${usd(world.tow_fee)})</button>`
+        ? `<button class="btn-primary gold" id="btn-tow">Call a Tow Truck (${usd(world.tow_fee)})</button>`
         : `<b>Bring the car here for repairs</b>`;
     } else if (damage) {
-      action = `<button class="btn-primary" id="btn-repair">${profile.cash >= cost ? `Repair Car (${usd(cost)})` : `Repair What You Can (of ${usd(cost)})`}</button>`;
+      action = `<button class="btn-primary" id="btn-repair">${profile.cash >= cost ? `Repair Car (${usd(cost)})` : `Pay Toward Repairs (${usd(cost)} Total)`}</button>`;
     }
     const history = (profile.accidents || []).map((a) => {
       const money = a.payout ? `<span class="amt-pos">+${usd(a.payout)}</span>`
-        : a.claim ? `<span class="amt-neg">-${usd(a.claim)}</span>` : "<span>No claim</span>";
+        : a.claim ? `<span class="amt-neg">−${usd(a.claim)}</span>` : "<span>No claim</span>";
       return `<div class="row-between"><span>Day ${a.day}: ${escapeHtml(a.reason)}</span>${money}</div>`;
     }).join("");
     return `
@@ -1043,7 +1049,7 @@
         <h4>Johnny's Body Shop</h4>
         <div class="condition-bar" role="img" aria-label="Car condition ${100 - damage}%"><div class="${damage > 60 ? "bad" : damage > 25 ? "worn" : ""}" style="width:${100 - damage}%"></div></div>
         <div class="row-between"><span>Condition: <b>${damage >= 100 ? "Wrecked" : `${100 - damage}%`}</b></span>${action}</div>
-        ${claims ? `<div class="row-between"><span>Accident claims you owe: <b class="amt-neg">${usd(claims)}</b></span><button class="btn-sm warn" id="btn-claims">Settle Claims</button></div>` : ""}
+        ${claims ? `<div class="row-between"><span>Accident claims due: <b class="amt-neg">${usd(claims)}</b></span><button class="btn-sm warn" id="btn-claims">Settle Claims</button></div>` : ""}
       </div>
       ${history ? `<div class="modal-section"><h4>Accident Record</h4>${history}</div>` : ""}`;
   }
@@ -1054,16 +1060,16 @@
     modalBody.innerHTML = `
       ${renderBodyShop(car)}
       <div class="modal-section">
-        <h4>Rocket Gas &amp; Service ($0.29 / Gallon)</h4>
-        <p style="font-size:13px;margin-bottom:10px;">Current Ride: <b>${car.name}</b> • Fuel Tank: <b>${fuelPct}%</b></p>
-        <button class="btn-primary gold" id="btn-refuel">Fill Tank to 100%</button>
+        <h4>Gas ($0.29 per Gallon)</h4>
+        <p style="font-size:13px;margin-bottom:10px;">Current car: <b>${car.name}</b> • Fuel: <b>${fuelPct}%</b></p>
+        <button class="btn-primary gold" id="btn-refuel">Fill the Tank</button>
       </div>
       <div class="modal-section">
         <h4>Paint Shop (${usd(world.paint_price)})</h4>
         ${distToGarage() <= world.garage.radius ? `<div class="swatches">${world.paints.map((c) => `<button class="swatch ${myColor() === c.color ? "on" : ""}" style="background:${c.color}" data-paint="${c.color}" title="${c.name}" aria-label="${c.name}" ${myColor() === c.color || profile.cash < world.paint_price ? "disabled" : ""}></button>`).join("")}</div>` : `<p class="town-note">Bring the car here to have it painted.</p>`}
       </div>
       <div class="modal-section">
-        <h4>1950s Classic Showroom</h4>
+        <h4>Showroom</h4>
         <div class="card-grid">
           ${Object.values(world.cars).map((c) => {
             const owned = profile.owned_cars.includes(c.id);
@@ -1072,10 +1078,10 @@
               <div>
                 <canvas class="car-preview" data-car="${c.id}" width="192" height="100" aria-hidden="true"></canvas>
                 <b>${c.name}</b>
-                <p>Top Speed: ${c.max_speed} • Fuel Cap: ${c.fuel_cap}</p>
+                <p>Top speed: ${c.max_speed} • Tank: ${c.fuel_cap}</p>
               </div>
               <button class="btn-sm ${active ? "" : "accent"}" data-buy-car="${c.id}" ${active ? "disabled" : ""}>
-                ${active ? "Driving Now ✓" : owned ? "Switch Keys" : `Buy ($${c.price})`}
+                ${active ? "Current Car ✓" : owned ? "Switch to This Car" : `Buy ($${c.price})`}
               </button>
             </div>`;
           }).join("")}
@@ -1105,7 +1111,7 @@
     modalBody.innerHTML = `
       <p style="font-size:13px;color:#43505e;margin-bottom:8px;">${b.desc}</p>
       <div class="modal-section">
-        <h4>Maplewood Townsfolk &amp; Romance</h4>
+        <h4>Townspeople and Romance</h4>
         <div class="card-grid">
           ${world.partners.map((p) => {
             const rom = profile.romance[p.id] || 10;
@@ -1212,7 +1218,7 @@
     }
     for (const p of town.projects) {
       const place = world.lots.find((l) => l.id === p.id) || structures.find((b) => `paint:${b.id}` === p.id);
-      if (place) consider({ kind: "project", id: p.id, place, x: place.door.x, y: place.door.y, c: p.work, ready: p.ready, verb: p.name.startsWith("Repaint") ? "paint" : `build ${p.name}` }, outside(place, local.x, local.y) + 12);
+      if (place) consider({ kind: "project", id: p.id, place, x: place.door.x, y: place.door.y, c: p.work, ready: p.ready, verb: p.name.startsWith("Repaint") ? "paint" : `build the ${p.name}` }, outside(place, local.x, local.y) + 12);
     }
     return best;
   }
@@ -1295,44 +1301,44 @@
   function renderTownModal() {
     const [first, ...later] = town.projects;
     const give = (id, amounts) => amounts.map((n) =>
-      `<button class="btn-sm ${n > 5 ? "accent" : ""}" data-give="${id}|${n}" ${profile.cash < n ? "disabled" : ""}>Give $${n}</button>`).join("");
+      `<button class="btn-sm ${n > 5 ? "accent" : ""}" data-give="${id}|${n}" ${profile.cash < n ? "disabled" : ""}>Donate $${n}</button>`).join("");
     const ranks = world.civic_ranks;
     const civic = profile.civic || 0;
     const rank = ranks.reduce((best, r) => (civic >= r.points ? r : best), ranks[0]);
     const next = ranks[ranks.indexOf(rank) + 1];
     modalBody.innerHTML = `
       <p class="town-lead">${capital(town.season)} ${town.year}, day ${town.season_day}. Weather: ${WEATHER_NAMES[town.weather]}.
-        Town fund: <b class="amt-pos">${usd(town.fund)}</b>, topped up by taxes every midnight. Well-kept businesses pay more.</p>
+        Town fund: <b class="amt-pos">${usd(town.fund)}</b>, replenished by taxes every midnight. Well-kept businesses pay more.</p>
       ${first ? `<div class="modal-section">
-        <h4>Now building</h4>
-        <div class="row-between"><b>${escapeHtml(first.name)}</b><span>${first.work}% done</span></div>
+        <h4>Now Building</h4>
+        <div class="row-between"><b>${escapeHtml(first.name)}</b><span>${first.work}% complete</span></div>
         ${meter(first.work, `${first.work}% built`)}
-        <p class="town-note">${escapeHtml(first.perk)} ${first.ready ? "The crew works on it whenever nothing urgent is broken." : "<b>Waiting for money.</b> Taxes arrive at midnight, or you can give."}</p>
+        <p class="town-note">${escapeHtml(first.perk)} ${first.ready ? "The crew works on it when no urgent repairs are needed." : "<b>Awaiting funds.</b> Taxes arrive at midnight, or you can donate."}</p>
         <div class="town-give">${give(first.id, [5, 20, 50])}</div>
       </div>` : ""}
       <div class="modal-section">
-        <h4>Needs repair (${town.repair_count})</h4>
+        <h4>Repairs Needed (${town.repair_count})</h4>
         ${town.repairs.length ? town.repairs.map((r) => {
           const helper = town.workers.find((w) => w.status.endsWith(`: ${r.name}`));
           return `<div class="row-between"><span>${escapeHtml(r.name)}</span><span>${helper ? `<b>${escapeHtml(helper.name)}</b>, ` : ""}${r.c}%</span></div>`;
         }).join("") : `<p class="town-note">Everything is in good shape today.</p>`}
-        <p class="town-note">Walk up to any of these and hold <b>R</b> to help. Each round costs 4 energy and pays up to $1.25.</p>
-        <div class="town-give">${give("", [5, 20])}<span class="town-note">to the repair fund</span></div>
+        <p class="town-note">Walk up to any of these and hold <b>R</b> to help. Each round uses 4 energy and pays up to $1.25.</p>
+        <div class="town-give">${give("", [5, 20])}<span class="town-note">to the Town Repair Fund</span></div>
       </div>
       <div class="modal-section">
-        <h4>Your standing: ${escapeHtml(rank.title)}</h4>
+        <h4>Your Standing: ${escapeHtml(rank.title)}</h4>
         ${meter(next ? Math.round(((civic - rank.points) / (next.points - rank.points)) * 100) : 100, `${civic} community points`)}
-        <p class="town-note">${civic} community points. ${next ? `${next.points - civic} more to become ${escapeHtml(next.title)}` : "The town couldn't be prouder"}.${rank.mood ? ` You wake up with +${rank.mood} mood.` : " Higher standing lifts your morning mood."}</p>
+        <p class="town-note">${civic} community points. ${next ? `Earn ${next.points - civic} more to become ${escapeHtml(next.title)}` : "The town couldn't be prouder"}.${rank.mood ? ` Your standing adds ${rank.mood} mood each morning.` : " A higher standing lifts your mood each morning."}</p>
       </div>
-      ${later.length ? `<div class="modal-section"><h4>Next on the plans</h4>
-        <p class="town-note">A gift moves a project up the list.</p>
-        ${later.map((p) => `<div class="row-between"><span><b>${escapeHtml(p.name)}</b> (${usd(p.cost)})<br>${escapeHtml(p.perk)}${p.paid ? ` ${usd(p.paid)} given so far.` : ""}</span><span class="town-give">${give(p.id, [5, 20])}</span></div>`).join("")}
+      ${later.length ? `<div class="modal-section"><h4>Planned Projects</h4>
+        <p class="town-note">Donations move a project up the list.</p>
+        ${later.map((p) => `<div class="row-between"><span><b>${escapeHtml(p.name)}</b> (${usd(p.cost)})<br>${escapeHtml(p.perk)}${p.paid ? ` ${usd(p.paid)} donated so far.` : ""}</span><span class="town-give">${give(p.id, [5, 20])}</span></div>`).join("")}
       </div>` : ""}
-      <div class="modal-section"><h4>Who's working</h4>
+      <div class="modal-section"><h4>Town Staff</h4>
         ${town.workers.map((w) => `<div class="row-between"><span><b>${escapeHtml(w.name)}</b> ${escapeHtml(w.title)}</span><span class="town-status">${escapeHtml(w.status)}</span></div>`).join("")}
       </div>
-      <div class="modal-section"><h4>Town news</h4>
-        ${town.news.map((n) => `<div class="row-between"><span>${escapeHtml(n.text)}</span><span class="town-status">${n.day === town.day ? "today" : `${town.day - n.day}d ago`}</span></div>`).join("")}
+      <div class="modal-section"><h4>Town News</h4>
+        ${town.news.map((n) => `<div class="row-between"><span>${escapeHtml(n.text)}</span><span class="town-status">${n.day === town.day ? "Today" : town.day - n.day === 1 ? "Yesterday" : `${town.day - n.day} days ago`}</span></div>`).join("")}
       </div>`;
     modalBody.querySelectorAll("[data-give]").forEach((btn) => {
       const [id, amount] = btn.dataset.give.split("|");
@@ -1342,9 +1348,9 @@
 
   function renderServiceModal(b) {
     const services = {
-      pie_shop: { title: "Pie & Coffee ($2)", text: `+20 energy. You have ${Math.round(profile.energy)}.`, label: "Have a Slice", action: "eat_pie" },
-      clinic: { title: "See the Doctor ($6)", text: `Full health. You have ${Math.round(profile.health)}/100.`, label: "Get Treated", action: "see_doctor" },
-      ballpark: { title: "Play a Few Innings", text: "+12 mood for 10 energy.", label: "Play Ball", action: "play_ball" },
+      pie_shop: { title: "Pie and Coffee ($2)", text: `Restores 20 energy. You have ${Math.round(profile.energy)}.`, label: "Order", action: "eat_pie" },
+      clinic: { title: "See the Doctor ($6)", text: `Restores full health. You have ${Math.round(profile.health)} of 100.`, label: "Get Treated", action: "see_doctor" },
+      ballpark: { title: "Play a Few Innings", text: "Adds 12 mood and uses 10 energy.", label: "Play Ball", action: "play_ball" },
     };
     const s = services[b.type];
     modalBody.innerHTML = `
@@ -1356,7 +1362,7 @@
   function wageNote(buildingId) {
     const c = (town.buildings[buildingId] || FINE).c;
     const percent = Math.round((0.8 + 0.3 * (c / 100)) * 100);
-    return `<p class="town-note">Building condition: ${c}%. Today's wage is ${percent}% of the usual.</p>`;
+    return `<p class="town-note">Building condition: ${c}%. Today's wage is ${percent}% of the standard rate.</p>`;
   }
 
   // -------------------------------------------------------------------------
@@ -1415,7 +1421,7 @@
     if (usesTouch) return;
     usesTouch = true;
     document.body.classList.add("touch");
-    chatInput.placeholder = "Tap to chat...";
+    chatInput.placeholder = "Tap to chat…";
     layoutHUD();
   }
   if (window.matchMedia && window.matchMedia("(hover: none) and (pointer: coarse)").matches) enableTouch();
@@ -1494,7 +1500,7 @@
         RetroAudio.door();
         updateHUD();
       } else {
-        toast("Walk closer to your parked car to hop in!");
+        toast("Walk closer to your car to get in.");
       }
     }
   }
@@ -1818,7 +1824,7 @@
     cam.x += (local.x - cam.x) * Math.min(1, dt * 8);
     cam.y += (local.y - cam.y) * Math.min(1, dt * 8);
 
-    // Interpolate remote MMO entities smoothly
+    // Interpolate remote entities smoothly
     for (const e of remoteEntities.values()) {
       e.x += (e.tx - e.x) * Math.min(1, dt * 12);
       e.y += (e.ty - e.y) * Math.min(1, dt * 12);
@@ -1852,12 +1858,12 @@
     }
     if (!promptText) {
       const nb = findNearbyBuilding();
-      if (nb && townPlan(nb)) promptText = `Press E for the plans: ${nb.name}`;
-      else if (nb && nb.type !== "mailbox") promptText = `Press E to enter ${nb.name}`;
-      else if (!local.inCar && Math.hypot(local.x - local.carX, local.y - local.carY) < 78) promptText = "Press F to hop in your 1950s car";
+      if (nb && townPlan(nb)) promptText = `Press E to view plans: ${nb.name}`;
+      else if (nb && nb.type !== "mailbox") promptText = `Press E to enter ${nb.type === "home" ? "your home" : nb.name}`;
+      else if (!local.inCar && Math.hypot(local.x - local.carX, local.y - local.carY) < 78) promptText = "Press F to get in your car";
     }
     if (helpSite) {
-      const state = helpSite.kind === "project" && !helpSite.ready ? "needs money, press T to give" : `${helpSite.c}%`;
+      const state = helpSite.kind === "project" && !helpSite.ready ? "needs funds, press T to donate" : `${helpSite.c}%`;
       promptText += `${promptText ? "  •  " : ""}Hold R to help ${helpSite.verb} (${state})`;
     }
     if (promptText) {
@@ -2081,7 +2087,7 @@
       ctx.ellipse(b.door.x, b.door.y, 14 * pulse, 9 * pulse, 0, 0, Math.PI * 2);
       ctx.stroke();
       if (b.job_id && Math.hypot(b.door.x - local.x, b.door.y - local.y) < 420) {
-        TownArt.label(ctx, "★ Daily job", b.door.x, b.door.y + (b.door.y > b.y ? 27 : -18), "#ffe07d");
+        TownArt.label(ctx, "★ Daily Job", b.door.x, b.door.y + (b.door.y > b.y ? 27 : -18), "#ffe07d");
       }
     }
 

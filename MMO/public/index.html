@@ -4,13 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#232a32" />
-  <meta name="description" content="Cruise a finned classic through a shared 1950s town, work daily shifts, furnish your home and meet the neighbors. Free multiplayer in your browser." />
+  <meta name="description" content="Cruise a finned classic through a shared 1950s town, work daily shifts, furnish your home, and meet the neighbors. Free to play in your browser." />
+  <link rel="canonical" href="https://freeopenworld.net/" />
+  <meta property="og:url" content="https://freeopenworld.net/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Maplewood 1955" />
-  <meta property="og:title" content="Maplewood 1955 — Open-World 1950s Life Simulator" />
-  <meta property="og:description" content="Cruise a finned classic through a shared 1950s town, work daily shifts, furnish your home and meet the neighbors. Free multiplayer in your browser." />
+  <meta property="og:title" content="Maplewood 1955: An Open-World 1950s Life Simulator" />
+  <meta property="og:description" content="Cruise a finned classic through a shared 1950s town, work daily shifts, furnish your home, and meet the neighbors. Free to play in your browser." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%2339b5a6'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23d94848' stroke='%23222a33' stroke-width='2'/%3E%3C/svg%3E" />
-  <title>Maplewood 1955 — Open-World 1950s Life Simulator MMO</title>
+  <title>Maplewood 1955: An Open-World 1950s Life Simulator</title>
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
@@ -20,42 +22,42 @@
   <!-- Title / Join Overlay -->
   <div id="login-overlay" class="overlay">
     <div class="retro-card login-card">
-      <div class="retro-badge">ESTABLISHED 1955 • OPEN-WORLD MMO BENCHMARK</div>
+      <div class="retro-badge">AN OPEN-WORLD LIFE SIMULATOR</div>
       <h1>MAPLEWOOD <span>1955</span></h1>
       <p class="subtitle">
-        Cruise Main Street in a finned classic, manage your suburban home &amp; monthly ledger,
-        clock into daily shifts, find a partner at Starlight Diner, and stress-test real-time MMO networking.
+        Cruise Main Street in a finned classic, make a house your home, clock in for daily shifts,
+        and find someone special at the Starlight Diner. Everyone you meet shares the same town.
       </p>
       <div class="input-row">
-        <input id="player-name-input" type="text" maxlength="18" placeholder="Citizen Name (e.g. Marty)" aria-label="Citizen name" autocomplete="username" spellcheck="false" />
-        <input id="player-pin-input" type="password" maxlength="32" placeholder="4+ char PIN (optional)" aria-label="PIN, optional" autocomplete="current-password" />
+        <input id="player-name-input" type="text" maxlength="18" placeholder="Citizen name" aria-label="Citizen name" autocomplete="username" spellcheck="false" />
+        <input id="player-pin-input" type="password" maxlength="32" placeholder="PIN (optional)" aria-label="PIN, optional" autocomplete="current-password" />
         <button id="join-btn" class="btn-primary">Enter Maplewood</button>
       </div>
       <div id="login-error" class="login-error hidden" role="alert"></div>
-      <p class="pin-tip">Set a PIN to keep your citizen yours. Without one, anyone who types this name can play as you.</p>
-      <p class="pin-tip">Keep to the right: whoever causes a crash pays for it. If you die, you restart from your last save, so sleep or save at home.</p>
-      <p class="pin-tip">The town changes while you're away: buildings wear, seasons turn and the crews build new places. Lend a hand or chip in to shape it.</p>
-      <p class="pin-tip">There is more to explore: catch a bus to Sunset Beach, and help build the roads and rails that open new places.</p>
+      <p class="pin-tip"><b>Protect your citizen.</b> Set a PIN of at least 4 characters. Without one, anyone who enters your name can play as you.</p>
+      <p class="pin-tip"><b>Drive carefully.</b> Keep to the right, because whoever causes a crash pays for it. If you die, you return to your last save, so sleep or save at home often.</p>
+      <p class="pin-tip"><b>Shape the town.</b> Buildings wear, seasons turn, and crews build new places, even while you're away. Lend a hand or donate to decide what comes next.</p>
+      <p class="pin-tip"><b>Explore farther.</b> Catch a bus to Sunset Beach, and help build the road and railway that open new places.</p>
       <div class="controls-preview">
-        <span><b>WASD / Arrows</b> Walk or Drive</span>
-        <span><b>F</b> Enter / Exit Car</span>
-        <span><b>E</b> Enter Building / Deliver</span>
-        <span><b>R</b> Repair the Town</span>
-        <span><b>T</b> Notice Board</span>
-        <span><b>H</b> Car Horn</span>
-        <span><b>U</b> Hide / Show Panels</span>
+        <span><b>WASD / Arrows</b> Walk or drive</span>
+        <span><b>F</b> Enter or exit car</span>
+        <span><b>E</b> Enter building or deliver</span>
+        <span><b>R</b> Hold to repair</span>
+        <span><b>T</b> Notice board</span>
+        <span><b>H</b> Horn</span>
+        <span><b>U</b> Hide or show panels</span>
         <span><b>O</b> Settings</span>
-        <span><b>C</b> Change Your Look</span>
-        <span><b>B</b> MMO Benchmark</span>
+        <span><b>C</b> Change your look</span>
+        <span><b>B</b> Server statistics</span>
         <span><b>Enter</b> Chat</span>
       </div>
       <div class="controls-preview touch-only">
-        <span><b>Stick</b> Walk or Drive</span>
+        <span><b>Stick</b> Walk or drive</span>
         <span><b>F</b> Car</span>
-        <span><b>E</b> Enter / Deliver</span>
-        <span><b>R</b> Repair</span>
+        <span><b>E</b> Enter or deliver</span>
+        <span><b>R</b> Hold to repair</span>
         <span><b>H</b> Horn</span>
-        <span><b>Hide</b> Clear the Screen</span>
+        <span><b>Hide</b> Clear the screen</span>
       </div>
     </div>
   </div>
@@ -83,8 +85,8 @@
 
     <div class="hud-actions">
       <button id="btn-town" class="btn-chip gold" title="Town notice board (T)">Town</button>
-      <button id="btn-toggle-bench" class="btn-chip" title="Toggle Live MMO Benchmark (B)"><span class="wide-only">MMO </span>Bench <span id="bench-pill-ms">0.0ms</span></button>
-      <button id="btn-mute" class="btn-chip" title="Toggle Retro Audio">SFX: ON</button>
+      <button id="btn-toggle-bench" class="btn-chip" title="Server statistics (B)">Server <span id="bench-pill-ms">0.0 ms</span></button>
+      <button id="btn-mute" class="btn-chip" title="Turn sound effects on or off">Sound: On</button>
       <button id="btn-hide-hud" class="btn-chip" title="Hide all panels (U)">Hide</button>
       <button id="btn-settings" class="btn-chip" title="Display settings (O)">Settings</button>
     </div>
@@ -96,14 +98,14 @@
   <!-- Active Quest / Delivery Banner -->
   <div id="quest-banner" class="hidden"></div>
 
-  <div id="connection-banner" class="hidden" role="status">Reconnecting to Maplewood...</div>
+  <div id="connection-banner" class="hidden" role="status">Reconnecting to Maplewood…</div>
 
   <!-- On-screen controls, shown on touch devices -->
   <div id="touch-controls">
     <div id="touch-stick"><div id="touch-knob"></div></div>
     <div class="touch-buttons">
       <button type="button" id="touch-help" class="hidden" aria-label="Hold to help repair">R<small>Repair</small></button>
-      <button type="button" data-key="h" aria-label="Honk">H<small>Horn</small></button>
+      <button type="button" data-key="h" aria-label="Sound the horn">H<small>Horn</small></button>
       <button type="button" data-key="f" aria-label="Enter or exit car">F<small>Car</small></button>
       <button type="button" data-key="e" aria-label="Enter building or deliver">E<small>Enter</small></button>
     </div>
@@ -112,12 +114,12 @@
   <!-- Context Prompt (Press E / F) -->
   <div id="context-prompt" class="hidden"></div>
 
-  <!-- Bottom-Left Live MMO Chat -->
+  <!-- Bottom-Left Town Chat -->
   <aside id="chat-panel" class="hidden">
     <div id="chat-messages"></div>
     <form id="chat-form">
-      <input id="chat-input" type="text" maxlength="120" placeholder="Press Enter to chat with Maplewood..." aria-label="Chat message" autocomplete="off" />
-      <button type="submit">Say</button>
+      <input id="chat-input" type="text" maxlength="120" placeholder="Press Enter to chat with the town…" aria-label="Chat message" autocomplete="off" />
+      <button type="submit">Send</button>
     </form>
   </aside>
 
@@ -130,31 +132,31 @@
     </div>
   </aside>
 
-  <!-- Live MMO Benchmark Telemetry Drawer -->
+  <!-- Server Statistics Drawer -->
   <aside id="bench-panel" class="retro-card hidden">
     <div class="panel-header">
-      <h3>LIVE MMO BENCHMARK</h3>
-      <button id="btn-close-bench" class="btn-x" aria-label="Close benchmark">×</button>
+      <h3>SERVER STATISTICS</h3>
+      <button id="btn-close-bench" class="btn-x" aria-label="Close server statistics">×</button>
     </div>
     <div class="bench-grid">
-      <div><span>Server Tick</span><b id="b-tick">0.0 ms</b></div>
-      <div><span>Avg Tick (20Hz)</span><b id="b-avg-tick">0.0 ms</b></div>
-      <div><span>Client FPS</span><b id="b-fps">60</b></div>
-      <div><span>RTT Ping</span><b id="b-ping">0 ms</b></div>
-      <div><span>Total Entities</span><b id="b-total">0</b></div>
-      <div><span>Visible (AOI)</span><b id="b-vis">0</b></div>
-      <div><span>AOI Culled</span><b id="b-cull">0%</b></div>
-      <div><span>Server TX</span><b id="b-bw">0 KB/s</b></div>
+      <div><span>Server tick</span><b id="b-tick">0.0 ms</b></div>
+      <div><span>Average tick</span><b id="b-avg-tick">0.0 ms</b></div>
+      <div><span>Frames per second</span><b id="b-fps">60</b></div>
+      <div><span>Connection delay</span><b id="b-ping">0 ms</b></div>
+      <div><span>In the world</span><b id="b-total">0</b></div>
+      <div><span>Near you</span><b id="b-vis">0</b></div>
+      <div><span>Filtered out</span><b id="b-cull">0%</b></div>
+      <div><span>Data sent</span><b id="b-bw">0 KB/s</b></div>
     </div>
     <canvas id="bench-sparkline" width="260" height="54"></canvas>
     <div class="bench-controls" id="bench-controls">
-      <button class="btn-sm" data-bench="spawn25">+25 Bots</button>
-      <button class="btn-sm" data-bench="spawn100">+100 Bots</button>
-      <button class="btn-sm warn" data-bench="clear">Clear Bots</button>
-      <button class="btn-sm accent" id="btn-aoi" data-bench="aoi">AOI: ON</button>
+      <button class="btn-sm" data-bench="spawn25">Add 25 Townspeople</button>
+      <button class="btn-sm" data-bench="spawn100">Add 100 Townspeople</button>
+      <button class="btn-sm warn" data-bench="clear">Remove Townspeople</button>
+      <button class="btn-sm accent" id="btn-aoi" data-bench="aoi">Nearby Only: On</button>
     </div>
     <p class="bench-tip">
-      Open a second tab on this URL for live multiplayer, or invite friends and watch these numbers move as the town fills up.
+      Live figures from the game server. Invite friends and watch them change as the town fills up.
     </p>
   </aside>
 

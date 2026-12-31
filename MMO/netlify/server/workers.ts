@@ -176,7 +176,7 @@ export class Worker {
     this.stoppedUntil = now + (this.inCar ? 3500 : 5000);
     this.damage = Math.min(100, this.damage + damage);
     this.repairedAt = now + 45_000;
-    if (!this.inCar) this.speak("Hey! People are working here!", now);
+    if (!this.inCar) this.speak("Careful, people are working here!", now);
   }
 
   private speak(text: string, now: number) {
@@ -413,7 +413,7 @@ export class Worker {
     } else {
       this.go([{ x: place.door.x + (Math.random() < 0.5 ? -44 : 44), y: place.door.y }], "work");
       this.nextChoiceAt = now + SHIFT_MS;
-      if (Math.random() < 0.5) this.speak(`Morning! ${place.name.split(" ").slice(0, 2).join(" ")} is open.`, now);
+      if (Math.random() < 0.5) this.speak("Good morning! We're open.", now);
     }
   }
 

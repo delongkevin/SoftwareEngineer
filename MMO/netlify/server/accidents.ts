@@ -173,7 +173,7 @@ export function hitPedestrian(p: Profile, name: string, speed: number): Report {
   const claim = round2(12 + Math.abs(speed) * 0.06);
   charge(p, claim);
   return log(p, {
-    fault: "you", other: name, reason: `You knocked down ${name}. Doctor's bill to pay.`,
+    fault: "you", other: name, reason: `You knocked down ${name} and owe the doctor's bill.`,
     damage: dent(p, Math.round(damageFrom(Math.abs(speed)) * 0.3)), injury: 0, claim, payout: 0,
   });
 }

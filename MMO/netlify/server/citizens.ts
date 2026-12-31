@@ -60,8 +60,8 @@ const FIRST_NAMES = [
 ];
 const LAST_INITIALS = ["K", "H", "M", "C", "B", "O", "R"];
 const CHATTER = [
-  "Nice '55 Bel-Air!", "Heading to Starlight Diner!", "Shift starts soon!",
-  "Gas is only 29 cents!", "Love this town!", "Honk honk!", "Have you seen what they're building?",
+  "Nice car!", "Heading to Starlight Diner!", "My shift starts soon!",
+  "Gas is only 29 cents!", "Love this town!", "Lovely day for a drive!", "Have you seen what they're building?",
 ];
 const COLORS = ["#4e89ae", "#ed6663", "#ffa372", "#68b0ab", "#9d65c9", "#d4a373"];
 

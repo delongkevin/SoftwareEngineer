@@ -1,4 +1,4 @@
-# Fly.io configuration for Maplewood 1955 MMO Server
+# Fly.io configuration for Maplewood 1955 Server
 # Change `app` to a globally unique name before running `fly deploy`.
 app = "maplewood-1955-mmo"
 primary_region = "iad"
